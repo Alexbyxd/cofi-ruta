@@ -1,0 +1,109 @@
+# ODD: admin-users
+
+Módulo de usuarios fullstack para el panel: API `/api/v1/admin/users` y pantalla `/admin/users`
+con el estilo Coffee-Brutalism de `cofi-rutas-frontend/app/home/page.tsx`.
+Branch: `feat/home-lucide-dev-users`. Runners: `pnpm test:unit` y `pnpm test:db` (backend, dentro
+de `cofi_backend`), `pnpm test` (frontend, dentro de `cofi_frontend`).
+
+## Specs
+
+S1: "empezaremos todo el modulo de usuarios, donde quiero que hagas todo el fullstack". Entrega:
+módulo backend `cofi-ruta-backend/src/users/` registrado en `app.module.ts`, y pantalla
+`cofi-rutas-frontend/app/admin/users/page.tsx` alcanzable desde el ítem `Users` del sidebar
+(`SuperadminSidebar.tsx` NAV_ITEMS, hoy apunta a `/dashboard/users`, que no existe).
+
+S2: "la primera opcion pero incluye tambien filtrado" — listar con búsqueda y filtros, crear,
+editar (nombre, rol, estado) y desactivar. **No hay borrado físico**: desactivar es
+`isActive = false`. El listado filtra por `search` (email o nombre, case-insensitive), `role`
+(`USER` | `SUPERADMIN`) y `isActive` (`true` | `false`), y pagina con `page`/`limit`.
+
+S3: "Solo rol de cuenta (USER/SUPERADMIN)". La pantalla no toca membresías de comercio; las
+`MerchantStaff` siguen siendo dominio de `merchants/staff`.
+
+S4: "El admin define la contrase–a inicial". `POST` exige `password` (mínimo 8 caracteres) y crea
+la credencial como `Account` con `providerId: 'credential'` y hash bcrypt costo 12, igual que el
+seed.
+
+S5: "Solo SUPERADMIN (recomendado)". Toda ruta de `/api/v1/admin/users` lleva
+`@UseGuards(JwtAuthGuard, RolesGuard)` y `@Roles('SUPERADMIN')`: `USER`, `OWNER`, `MANAGER` y
+`STAFF` reciben 403.
+
+S6: Invariantes del módulo, con el mismo formato de error que `merchants` (`DomainException` con
+`{statusCode, code, message}`):
+- `POST` con email ya existente → `409 USER_EMAIL_TAKEN`.
+- `PATCH` sobre un id inexistente → `404 USER_NOT_FOUND`.
+- `PATCH` que dejaría al sistema sin ningún `SUPERADMIN` activo → `409 LAST_SUPERADMIN_PROTECTED`.
+- `PATCH` sobre la propia cuenta que la desactive o le quite `SUPERADMIN` →
+  `409 CANNOT_MODIFY_SELF`.
+- Body inválido (email, rol fuera del enum, password corta, `limit` fuera de rango) → `400` con
+  `errors: [{ field, message }]` vía `ZodValidationPipe`.
+
+S7: "el diseño siempre debe ir de acuerdo a @cofi-rutas-frontend/app/home/page.tsx el mismo estilo
+no se si esta conectado a @DESIGN.md si no esta entonces edita el design y haz el diseño todo el
+crud". `DESIGN.md` gana las secciones `Admin Data Tables (Panel)`, `Modals & Forms` y
+`Search, Filters & Pagination`; la pantalla se construye con esos tokens (`brutal-border`,
+`shadow-brutal*`, `bg-cream-bg`, `bg-crema-gold`, `text-espresso-ink`, `font-display`,
+`lucide-react`) y nada de datos locales.
+
+S8: "conecta el frontend con el backend para que guarde datos y demas". La pantalla lee y escribe
+por la API (`src/services/users.service.ts`), con estados de carga, vacío y error. Sin arrays
+mock en el componente.
+
+### Contrato de API
+
+| Método | Ruta | Body / Query | Respuesta |
+|---|---|---|---|
+| GET | `/api/v1/admin/users` | `search?`, `role?`, `isActive?`, `page?` (default 1), `limit?` (default 20, máx 100) | `200 { data: UserRow[], total, page, limit }` |
+| POST | `/api/v1/admin/users` | `{ email, fullName, role, password }` | `201 UserRow` |
+| PATCH | `/api/v1/admin/users/:id` | `{ fullName?, role?, isActive? }` | `200 UserRow` |
+
+`UserRow = { id, email, fullName, role, isActive, createdAt }`. El email se normaliza a minúsculas
+y sin espacios en los extremos.
+
+## Tasks
+
+| ID | Specs | Ruta | Alcance | Commit |
+|----|-------|------|---------|--------|
+| T1 | S1, S2, S4, S5, S6 | `cofi-ruta-backend/src/users/`, `app.module.ts` | Módulo, controller, service, DTOs Zod y errores de dominio. | _pendiente_ |
+| T2 | S5, S6 | `cofi-ruta-backend/src/users/*.spec.ts`, `test/db/users.spec.ts` | Specs unitarios (servicio y controller) y de DB, con la matriz de roles. | _pendiente_ |
+| T3 | S7 | `DESIGN.md` | Secciones de tabla admin, modales y filtros. | _pendiente_ |
+| T4 | S8 | `cofi-rutas-frontend/src/services/users.service.ts`, `src/types/users.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | _pendiente_ |
+| T5 | S1, S2, S3, S7, S8 | `app/admin/users/page.tsx`, `src/components/dashboard/`, `SuperadminSidebar.tsx` | Pantalla con tabla, búsqueda, filtros, paginación y modal de alta/edición; el ítem Users del sidebar apunta a `/admin/users`. | _pendiente_ |
+| T6 | S5, S6, S8 | — | Matriz de roles por HTTP real contra el stack y verificación de punta a punta. | _pendiente_ |
+
+## Fuera de alcance
+
+- Borrado físico de usuarios y reset de contraseña desde el panel.
+- Membresías de comercio (`MerchantStaff`) en esta pantalla.
+- Los otros ítems del sidebar (`/dashboard/*`) siguen apuntando a rutas inexistentes.
+- Estilo visual del resto del panel `/admin`: esta tarea sólo viste el módulo de usuarios.
+
+## Log
+
+### L1 (verbatim, 2026-12-19)
+
+"vale entre con la cuenta de superadmin, ahora ya ando en /admin. Antes de arreglar la parte visual primero veremos si funciona. 
+1. empezaremos todo el modulo de usuarios, donde quiero que hagas todo el fullstack el diseño siempre debe ir de acuerdo a @cofi-rutas-frontend/app/home/page.tsx el mismo estilo no se si esta conectado a @DESIGN.md si no esta entonces edita el design y haz el diseño todo el crud.
+2. conecta el frontend con el backend para que guarde datos y demas."
+
+### L2 (verbatim, respuestas del dueño)
+
+"1. la primera opcion pero incluye tambien filtrado"
+"2. Solo rol de cuenta (USER/SUPERADMIN)"
+"3. El admin define la contrase–a inicial"
+"4. Solo SUPERADMIN (recomendado)"
+
+### L3 (evidencia del árbol, 2026-12-19)
+
+- Convenciones: módulo `merchants` como exemplar (module/controller/service/errors/dto/spec,
+  `DomainException`, `ZodValidationPipe`, registro en `app.module.ts:17-18`); roles con
+  `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('SUPERADMIN')` como en
+  `panel-access.controller.ts:48-50`.
+- No existe ningún endpoint de usuarios: los controllers son `merchants`, `cafes`, `groups`,
+  `pairing`, `panel-access`, `auth` y root.
+- Frontend: `app/admin/page.tsx` es la única página bajo `app/admin/`; el sidebar apunta a
+  `/dashboard/*`; no hay servicio ni tipos de usuarios; `panel-access.ts` es el único fetch con
+  `credentials: 'include'`.
+- `DESIGN.md` no tenía spec de tabla admin, modal ni formularios.
+- Tests de DB: `test/jest-db.json` sobre `test/db/*.spec.ts`, `truncateAll` entre casos,
+  `DATABASE_URL_TEST` obligatoria.

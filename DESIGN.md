@@ -209,3 +209,26 @@ The design system employs softened geometric forms to blend brutalist edge with 
 
 ### Route & Coaster Stamp (Domain Specific)
 - **Coffee Passport Stamp:** Circular container (`rounded-full`), `3px solid #1A0F0A`, textured perforated border simulation with centered roast profile typography.
+
+### Admin Data Tables (Panel)
+- **Container:** `#FFFFFF` card on the `#FAF4EC` canvas, `3px solid #1A0F0A` border, `4px 4px 0px 0px #1A0F0A` shadow, `rounded-lg` radius, `overflow-hidden` so the header row shares the frame.
+- **Header Row:** Crema Gold `#E59840` fill with a `3px solid #1A0F0A` bottom rule. Column labels are uppercase `Space Grotesk` 700 at `12px` with `0.02em` tracking.
+- **Rows:** `#FFFFFF`, separated by `2px solid #1A0F0A` hairlines. Hovering a row tints it to `#FFF8F0` (surface) without adding a shadow — only cards and buttons cast hard shadows.
+- **Cells:** `DM Sans` `14px` in ink `#1A0F0A`. Secondary metadata (email, dates) sits at 70% opacity so the primary column stays dominant.
+- **Role & State Chips:** `SUPERADMIN` takes the Crema Gold fill, `USER` stays white. Active state is Leaf Green `#6B8E4E` with white text; inactive is `#F3EDE5` with ink at 60%. Both keep the `2px` ink border and `2px 2px 0px 0px` shadow.
+- **Row Actions:** 32px square icon buttons (`rounded-lg`, `2px` border, `2px 2px` shadow) that depress on `:active`. Icons come from `lucide-react`, never an icon font.
+- **Empty State:** a centered block inside the frame with uppercase display type and one secondary button. Never a bare blank table.
+- **Loading State:** skeleton rows in `#F3EDE5` inside the same frame. No spinner pasted over the table.
+- **Mobile (<640px):** the table collapses to stacked cards, one card per row, keeping the `3px` border and `4px` shadow.
+
+### Modals & Forms
+- **Modal:** `#FFFFFF` card, `3px solid #1A0F0A` border, Level-3 shadow `8px 8px 0px 0px #1A0F0A`, `rounded-lg`, max-width `520px`, over an ink scrim at 40% opacity. This system has no blurred backdrop.
+- **Modal Title:** uppercase `Space Grotesk` 900, with a 32px close icon button at the top right.
+- **Field Labels:** uppercase `Space Grotesk` 700 at `11px` with `0.06em` tracking, sitting above the input.
+- **Inputs:** follow the Input Fields spec. An invalid field swaps its border to `#BA1A1A` and prints the message in `#BA1A1A` `DM Sans` `12px` directly under the field.
+- **Footer:** secondary action (white) on the left, primary action (Crema Gold) on the right, both uppercase. While a request is in flight the primary button is disabled and pressed; a failed submit keeps the modal open and prints the error above the footer.
+
+### Search, Filters & Pagination
+- **Search:** input with a leading `Search` icon (`lucide-react`), Input Fields spec, full width on mobile.
+- **Filters:** filter chips follow the Badges & Chips spec — white when off, Crema Gold when on.
+- **Pagination:** two 32px buttons (`ChevronLeft` / `ChevronRight`) flanking an uppercase `Space Grotesk` 700 `12px` count in the form `1–20 de 143`.
