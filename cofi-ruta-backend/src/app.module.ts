@@ -7,6 +7,7 @@ import { PairingModule } from './pairing/pairing.module';
 import { CafesModule } from './cafes/cafes.module';
 import { GroupsModule } from './groups/groups.module';
 import { MerchantsModule } from './merchants/merchants.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { MerchantsModule } from './merchants/merchants.module';
     GroupsModule,
     CafesModule,
     MerchantsModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
