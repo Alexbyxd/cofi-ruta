@@ -44,7 +44,7 @@ export default function LoginPage() {
     handleContinueWithGoogle,
     handleLinkGoogleDismissError,
   } = useAuthForm({
-    onSuccess: () => router.replace('/dashboard'),
+    onSuccess: () => router.replace('/home'),
   });
 
   return (

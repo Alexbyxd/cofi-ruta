@@ -35,7 +35,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, active: true },
-  { href: '/dashboard/users', label: 'Users', icon: Group, count: '1,420', countColor: 'bg-surface' },
+  { href: '/admin/users', label: 'Users', icon: Group, count: '1,420', countColor: 'bg-surface' },
   { href: '/dashboard/coffeeshops', label: 'CoffeeShops', icon: Store, count: '18', countColor: 'bg-primary-fixed' },
   { href: '/dashboard/visits', label: 'Visits & Check-ins', icon: Coffee, count: '3.8k', countColor: 'bg-surface' },
   { href: '/dashboard/reviews', label: 'Reviews', icon: Star, count: '842', countColor: 'bg-surface' },
@@ -131,9 +131,7 @@ export const SuperadminSidebar: React.FC<SuperadminSidebarProps> = ({
           <div className="space-y-4">
             <div className="p-3 bg-surface brutalist-border brutalist-shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-terracotta" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  coffee_maker
-                </span>
+                <Coffee size={24} className="text-terracotta" aria-hidden="true" />
                 <div>
                   <h2 className="text-label-md font-headline-sm font-bold uppercase text-structural-ink tracking-tight">
                     CofiRutas HQ
@@ -195,9 +193,7 @@ export const SuperadminSidebar: React.FC<SuperadminSidebarProps> = ({
       <div className="space-y-4">
         <div className="p-3 bg-surface brutalist-border brutalist-shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-terracotta" style={{ fontVariationSettings: "'FILL' 1" }}>
-              coffee_maker
-            </span>
+            <Coffee size={24} className="text-terracotta" aria-hidden="true" />
             <div>
               <h2 className="text-label-md font-headline-sm font-bold uppercase text-structural-ink tracking-tight">
                 CofiRutas HQ

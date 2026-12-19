@@ -5,6 +5,8 @@ services:
     image: postgres:16-alpine
     container_name: cofi_postgres
     restart: unless-stopped
+    # Dev database only: enough for a seed and a test suite, no room to grow.
+    mem_limit: 256m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cofi_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cofi_password}
@@ -27,6 +29,11 @@ services:
       dockerfile: Dockerfile.dev
     container_name: cofi_backend
     restart: unless-stopped
+    # nest --watch + tsc; heap capped below the container ceiling so V8
+    # collects instead of getting OOM-killed.
+    mem_limit: 900m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=640
     # Regenerate the Prisma client on every boot so schema changes are never
     # shadowed by a stale client inside the persistent node_modules volume.
     command: sh -c "pnpm exec prisma generate && pnpm start:dev"
@@ -51,6 +58,10 @@ services:
       dockerfile: Dockerfile.dev
     container_name: cofi_frontend
     restart: unless-stopped
+    # next dev with Turbopack is the biggest consumer in the stack.
+    mem_limit: 1400m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=1024
     env_file:
       - .env
     ports:

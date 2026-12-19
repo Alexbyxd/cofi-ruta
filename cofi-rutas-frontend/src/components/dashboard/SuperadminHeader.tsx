@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Shield, Send, RefreshCw, Edit, Menu, X, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Bell, Shield, Send, RefreshCw, Edit, Menu, X, ChevronDown, ChevronLeft, ChevronRight, Mountain, Pin } from 'lucide-react';
 
 interface SuperadminHeaderProps {
   onMenuClick?: () => void;
@@ -99,9 +99,7 @@ export const SuperadminHeader: React.FC<SuperadminHeaderProps> = ({
               COFIRUTAS SUPERADMIN
             </span>
             <span className="text-[11px] font-label-md font-bold tracking-wider text-on-surface-variant flex items-center gap-1 truncate">
-              <span className="material-symbols-outlined text-[12px] text-terracotta" style={{ fontVariationSettings: "'FILL' 1" }}>
-                landscape
-              </span>
+              <Mountain size={12} className="text-terracotta" aria-hidden="true" />
               ORURO 3.735M ALTITUD HQ
             </span>
           </div>
@@ -141,9 +139,7 @@ export const SuperadminHeader: React.FC<SuperadminHeaderProps> = ({
             placeholder="Buscar cafetería, PIN, usuario..."
             aria-label="Búsqueda global"
           />
-          <span className="material-symbols-outlined absolute left-2.5 top-2 text-structural-ink text-base">
-            search
-          </span>
+          <Search size={16} className="absolute left-2.5 top-2 text-structural-ink" aria-hidden="true" />
           <kbd className="absolute right-2 top-2 px-1.5 py-0.5 bg-surface-container-highest brutalist-border text-[10px] font-label-md font-bold text-structural-ink">
             ⌘K
           </kbd>
@@ -167,9 +163,7 @@ export const SuperadminHeader: React.FC<SuperadminHeaderProps> = ({
           className="brutalist-btn bg-primary-container px-3.5 py-1.5 brutalist-border brutalist-shadow-sm font-label-md text-label-md font-bold text-structural-ink flex items-center gap-2 hover:bg-primary-action transition-all hidden sm:flex"
           aria-label="Generador de PIN Diario"
         >
-          <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-            pin
-          </span>
+          <Pin size={18} aria-hidden="true" />
           <span>Daily PIN Generator</span>
         </button>
 
@@ -179,9 +173,7 @@ export const SuperadminHeader: React.FC<SuperadminHeaderProps> = ({
           className="brutalist-btn bg-primary-container px-3 py-1.5 brutalist-border brutalist-shadow-sm font-label-md text-label-md font-bold text-structural-ink flex items-center gap-2 hover:bg-primary-action transition-all lg:hidden"
           aria-label="Generador de PIN Diario"
         >
-          <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-            pin
-          </span>
+          <Pin size={18} aria-hidden="true" />
         </button>
 
         {/* Notifications */}
@@ -279,9 +271,7 @@ export const SuperadminHeader: React.FC<SuperadminHeaderProps> = ({
                 placeholder="Buscar cafetería, PIN, usuario..."
                 aria-label="Búsqueda global"
               />
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-structural-ink text-xl">
-                search
-              </span>
+              <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-structural-ink" aria-hidden="true" />
               <button
                 onClick={() => setShowSearch(false)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-on-surface-variant hover:text-structural-ink"

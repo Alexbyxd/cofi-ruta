@@ -13,7 +13,7 @@ import type { BetterAuthUser } from "@/lib/auth-client";
  */
 
 const protectedPaths = [
-  "/dashboard",
+  "/home",
   "/profile",
   "/settings",
   "/api/protected",
@@ -65,7 +65,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
+    "/home/:path*",
     "/profile/:path*",
     "/settings/:path*",
     "/api/protected/:path*",
