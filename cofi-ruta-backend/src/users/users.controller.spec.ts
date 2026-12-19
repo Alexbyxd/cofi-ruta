@@ -166,12 +166,10 @@ describe('UsersController authorization wiring (S5)', () => {
           params: { ...ROUTE_PARAMS[route] },
         };
 
-        const error = await guard
-          .canActivate(contextFor(route, request))
-          .then(
-            () => null,
-            (reason: unknown) => reason,
-          );
+        const error = await guard.canActivate(contextFor(route, request)).then(
+          () => null,
+          (reason: unknown) => reason,
+        );
 
         if (actor.allowed) {
           expect(error).toBeNull();
@@ -333,9 +331,10 @@ describe('UsersController validation edge', () => {
   });
 
   it('defaults the listing to page 1 and limit 20', () => {
-    expect(
-      new ZodValidationPipe(listUsersQuerySchema).transform({}),
-    ).toEqual({ page: 1, limit: 20 });
+    expect(new ZodValidationPipe(listUsersQuerySchema).transform({})).toEqual({
+      page: 1,
+      limit: 20,
+    });
   });
 
   it('coerces page/limit/isActive from the HTTP query string', () => {

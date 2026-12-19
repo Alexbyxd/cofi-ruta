@@ -143,9 +143,12 @@ describe('UsersService (reglas de dominio)', () => {
 
   describe('listado (S2)', () => {
     it('paginates with page/limit and reports total', async () => {
-      await expect(
-        service.list({ page: 2, limit: 10 }),
-      ).resolves.toEqual({ data: [ROW], total: 1, page: 2, limit: 10 });
+      await expect(service.list({ page: 2, limit: 10 })).resolves.toEqual({
+        data: [ROW],
+        total: 1,
+        page: 2,
+        limit: 10,
+      });
     });
 
     it('translates page/limit into skip/take and orders by createdAt desc', async () => {
