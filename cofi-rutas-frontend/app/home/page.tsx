@@ -93,7 +93,7 @@ export default function DashboardPage() {
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
           {/* Brand Left */}
           <div className="flex items-center gap-3">
-            <Link className="flex items-center gap-2.5 group" href="/inicio">
+            <Link className="flex items-center gap-2.5 group" href="/home">
               <div className="w-11 h-11 bg-crema-gold brutal-border rounded-lg shadow-brutal-sm flex items-center justify-center text-espresso-ink group-hover:rotate-6 transition-transform">
                 <span className="material-symbols-outlined text-2xl">local_cafe</span>
               </div>
@@ -107,7 +107,7 @@ export default function DashboardPage() {
             </Link>
             {/* Desktop Navigation Links */}
             <nav className="hidden md:flex items-center gap-1.5 ml-6">
-              <Link className="bg-crema-gold text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border shadow-brutal-sm flex items-center gap-1.5" href="/inicio">
+              <Link className="bg-crema-gold text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border shadow-brutal-sm flex items-center gap-1.5" href="/home">
                 <span className="material-symbols-outlined text-base">home</span> Inicio
               </Link>
               <Link className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border hover:shadow-brutal-sm transition-all flex items-center gap-1.5" href="/explorar">

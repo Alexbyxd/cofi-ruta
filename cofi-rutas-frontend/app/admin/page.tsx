@@ -76,7 +76,7 @@ export default function AdminPage() {
       return;
     }
     if (accessResolved && !canAccess) {
-      router.replace('/inicio');
+      router.replace('/home');
     }
   }, [isLoading, isAuthenticated, accessResolved, canAccess, router]);
 

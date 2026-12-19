@@ -91,7 +91,7 @@ export function useAuth() {
       if (options?.redirect === false) return;
       const redirectTo =
         pathname === "/login" || pathname === "/register"
-          ? "/dashboard"
+          ? "/home"
           : pathname;
       router.push(redirectTo);
     },
@@ -181,7 +181,7 @@ export function useAuth() {
       await refetch();
       const redirectTo =
         pathname === "/login" || pathname === "/register"
-          ? "/dashboard"
+          ? "/home"
           : pathname;
       router.push(redirectTo);
       return;
