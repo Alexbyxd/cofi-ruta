@@ -37,11 +37,11 @@ entorno y, si falta, no crea nada y lo informa.
 
 | ID | Specs | Ruta | Alcance | Commit |
 |----|-------|------|---------|--------|
-| T1 | S1 | `compose.yml` | Commitear los límites de memoria ya aplicados y verificados (postgres 256m, backend 900m, frontend 1400m) en la rama nueva. | _pendiente_ |
-| T2 | S1 | `cofi-rutas-frontend/app/globals.css`, `app/dashboard/page.tsx` | Commitear los tokens Coffee-Brutalism en `@theme` y las familias de fuente por `var(--font-*)`. | _pendiente_ |
-| T3 | S2 | `app/home/`, `app/dashboard/`, `app/inicio/`, `proxy.ts`, `app/login/page.tsx`, `next.config.ts` | `/home` es el monolito; `/dashboard` y `/inicio` redirigen; login a `/home`; `/home` protegida. | _pendiente_ |
-| T4 | S3 | `app/home/page.tsx`, `src/components/dashboard/Superadmin*.tsx`, `app/globals.css` | Reemplazar los iconos de Material Symbols por `lucide-react` y sacar el `@import` de la fuente. | _pendiente_ |
-| T5 | S4 | `cofi-ruta-backend/prisma/` | Script de usuarios de prueba por rol leyendo `TEST_USER_PASSWORD`. | _pendiente_ |
+| T1 | S1 | `compose.yml` | Commitear los límites de memoria ya aplicados y verificados (postgres 256m, backend 900m, frontend 1400m) en la rama nueva. | `7ecacd7` |
+| T2 | S1 | `cofi-rutas-frontend/app/globals.css`, `app/dashboard/page.tsx` | Commitear los tokens Coffee-Brutalism en `@theme` y las familias de fuente por `var(--font-*)`. | `0500ce6` |
+| T3 | S2 | `app/home/`, `app/dashboard/`, `app/inicio/`, `proxy.ts`, `app/login/page.tsx`, `next.config.ts` | `/home` es el monolito; `/dashboard` y `/inicio` redirigen; login a `/home`; `/home` protegida. | `e7ee384` |
+| T4 | S3 | `app/home/page.tsx`, `src/components/dashboard/Superadmin*.tsx`, `app/globals.css` | Reemplazar los iconos de Material Symbols por `lucide-react` y sacar el `@import` de la fuente. | `ef02c26` |
+| T5 | S4 | `cofi-ruta-backend/prisma/` | Script de usuarios de prueba por rol leyendo `TEST_USER_PASSWORD`. | `479f83b` |
 
 ## Fuera de alcance
 
@@ -85,3 +85,17 @@ Alguna pregunta ?"
 - `lucide-react ^1.66.0` ya en `dependencies` y usado por los componentes de auth.
 - Iconos Material Symbols: 46 en `app/dashboard/page.tsx`, 5 en `SuperadminHeader.tsx`, 2 en
   `SuperadminSidebar.tsx`; `@import` de la fuente en la línea 1 de `app/globals.css`.
+
+### L5 (verificación, 2026-12-19)
+
+- Redirects: `/home` 307 a `/login?redirect=%2Fhome`, `/dashboard` 307 a `/home`, `/inicio` 307 a
+  `/home`, `/admin` 200.
+- Matriz de roles con sesión real (`POST /api/v1/auth/sign-in/email` y luego `GET /home` y
+  `GET /api/v1/panel-access`): `test-user` /home 200 y panel-access 403; `test-superadmin` 200 y
+  `SUPERADMIN`; `test-owner` 200 y `OWNER`; `test-manager` 200 y panel-access 403;
+  `test-staff` 200 y 403. Sin cookie, `/home` responde 307.
+- `pnpm lint` del frontend: 0 errores, 54 warnings preexistentes. `pnpm test`: 23/23.
+- `tsc --noEmit` en `cofi_frontend`: sin salida, exit 0.
+- Los usuarios quedaron en la base con la contraseña efímera que usó el worker para verificar;
+  reejecutar `pnpm db:seed:dev-users` con el `TEST_USER_PASSWORD` propio la reescribe, porque el
+  script hace upsert de `Account.password`.
