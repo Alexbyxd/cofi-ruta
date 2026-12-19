@@ -35,7 +35,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, active: true },
-  { href: '/dashboard/users', label: 'Users', icon: Group, count: '1,420', countColor: 'bg-surface' },
+  { href: '/admin/users', label: 'Users', icon: Group, count: '1,420', countColor: 'bg-surface' },
   { href: '/dashboard/coffeeshops', label: 'CoffeeShops', icon: Store, count: '18', countColor: 'bg-primary-fixed' },
   { href: '/dashboard/visits', label: 'Visits & Check-ins', icon: Coffee, count: '3.8k', countColor: 'bg-surface' },
   { href: '/dashboard/reviews', label: 'Reviews', icon: Star, count: '842', countColor: 'bg-surface' },

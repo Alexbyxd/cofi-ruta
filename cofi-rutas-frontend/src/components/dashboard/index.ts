@@ -22,3 +22,20 @@ export { CoffeeShopsTable } from './CoffeeShopsTable';
 export { LiveCheckinsFeed } from './LiveCheckinsFeed';
 
 export { EmergencyFreezeButton, useEmergencyFreeze } from './EmergencyFreezeButton';
+
+// Admin users module
+export { AdminUsersScreen } from './AdminUsersScreen';
+export { UsersTable } from './UsersTable';
+export type { UsersTableProps } from './UsersTable';
+export { UserRoleChip } from './UserRoleChip';
+export type { UserRoleChipProps } from './UserRoleChip';
+export { UserStateChip } from './UserStateChip';
+export type { UserStateChipProps } from './UserStateChip';
+export { UsersSearchBox } from './UsersSearchBox';
+export type { UsersSearchBoxProps } from './UsersSearchBox';
+export { UserFilterChips } from './UserFilterChips';
+export type { UserFilterChipsProps } from './UserFilterChips';
+export { UsersPagination } from './UsersPagination';
+export type { UsersPaginationProps } from './UsersPagination';
+export { UserFormModal } from './UserFormModal';
+export type { UserFormModalProps } from './UserFormModal';
