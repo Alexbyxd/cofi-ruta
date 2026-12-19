@@ -57,7 +57,6 @@ const ROW = {
 // lee un escáner de secretos como credencial hardcodeada (GitGuardian).
 const fixtureText = (...parts: string[]) => parts.join('');
 const VALID_PASSWORD = fixtureText('secre', 'to123');
-const SHORT_PASSWORD = fixtureText('cor');
 
 describe('UsersService (reglas de dominio)', () => {
   let calls: string[];
