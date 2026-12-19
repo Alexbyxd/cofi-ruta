@@ -68,7 +68,7 @@ export default function DashboardPage() {
     <div className="min-h-screen pb-16 antialiased selection:bg-crema-gold selection:text-espresso-ink bg-cream-bg" style={{
       backgroundImage: 'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
       backgroundSize: '18px 18px',
-      fontFamily: '"DM Sans", sans-serif',
+      fontFamily: 'var(--font-dm-sans), "DM Sans", sans-serif',
       color: '#1A0F0A'
     }}>
       <style jsx global>{`
@@ -84,8 +84,8 @@ export default function DashboardPage() {
         .shadow-brutal-lg { box-shadow: 8px 8px 0px 0px #1A0F0A; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        .font-display { font-family: "Space Grotesk", sans-serif; }
-        .font-body { font-family: "DM Sans", sans-serif; }
+        .font-display { font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif; }
+        .font-body { font-family: var(--font-dm-sans), "DM Sans", sans-serif; }
       `}</style>
 
       {/* ================= TOP APP HEADER (DESKTOP) ================= */}
