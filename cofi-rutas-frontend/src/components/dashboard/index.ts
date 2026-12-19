@@ -39,3 +39,5 @@ export { UsersPagination } from './UsersPagination';
 export type { UsersPaginationProps } from './UsersPagination';
 export { UserFormModal } from './UserFormModal';
 export type { UserFormModalProps } from './UserFormModal';
+export { DeactivateUserModal } from './DeactivateUserModal';
+export type { DeactivateUserModalProps } from './DeactivateUserModal';
