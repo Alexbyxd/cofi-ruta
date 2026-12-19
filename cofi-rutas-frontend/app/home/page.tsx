@@ -5,6 +5,38 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import Link from 'next/link';
+import {
+  Coffee,
+  House,
+  Compass,
+  Heart,
+  QrCode,
+  Stamp,
+  Snowflake,
+  Flame,
+  Thermometer,
+  BadgeCheck,
+  Zap,
+  LayoutGrid,
+  Layers,
+  ChevronRight,
+  Map,
+  Pin,
+  BookOpen,
+  Search,
+  SlidersHorizontal,
+  Store,
+  Navigation,
+  Wifi,
+  Heater,
+  Bookmark,
+  ArrowRight,
+  RefreshCw,
+  Check,
+  Plus,
+  Lightbulb,
+  Trophy,
+} from 'lucide-react';
 
 /**
  * CofiRutas User Dashboard - Inicio
@@ -95,7 +127,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <Link className="flex items-center gap-2.5 group" href="/home">
               <div className="w-11 h-11 bg-crema-gold brutal-border rounded-lg shadow-brutal-sm flex items-center justify-center text-espresso-ink group-hover:rotate-6 transition-transform">
-                <span className="material-symbols-outlined text-2xl">local_cafe</span>
+                <Coffee size={24} aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -108,19 +140,19 @@ export default function DashboardPage() {
             {/* Desktop Navigation Links */}
             <nav className="hidden md:flex items-center gap-1.5 ml-6">
               <Link className="bg-crema-gold text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border shadow-brutal-sm flex items-center gap-1.5" href="/home">
-                <span className="material-symbols-outlined text-base">home</span> Inicio
+                <House size={16} aria-hidden="true" /> Inicio
               </Link>
               <Link className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border hover:shadow-brutal-sm transition-all flex items-center gap-1.5" href="/explorar">
-                <span className="material-symbols-outlined text-base">explore</span> Rutas
+                <Compass size={16} aria-hidden="true" /> Rutas
               </Link>
               <Link className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border hover:shadow-brutal-sm transition-all flex items-center gap-1.5" href="/matcher">
-                <span className="material-symbols-outlined text-base">favorite</span> CofiMatcher
+                <Heart size={16} aria-hidden="true" /> CofiMatcher
               </Link>
               <Link className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border hover:shadow-brutal-sm transition-all flex items-center gap-1.5" href="/checkin">
-                <span className="material-symbols-outlined text-base">qr_code_scanner</span> Check-In PIN
+                <QrCode size={16} aria-hidden="true" /> Check-In PIN
               </Link>
               <Link className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-3 py-1.5 rounded-lg brutal-border hover:shadow-brutal-sm transition-all flex items-center gap-1.5" href="/diario">
-                <span className="material-symbols-outlined text-base">loyalty</span> Pasaporte
+                <Stamp size={16} aria-hidden="true" /> Pasaporte
               </Link>
             </nav>
           </div>
@@ -131,7 +163,7 @@ export default function DashboardPage() {
             <span className="font-display font-bold text-xs tracking-wider uppercase">ORURO • 3.735 MSNM</span>
             <span className="text-xs text-deep-mocha/60">|</span>
             <span className="text-xs font-semibold text-deep-mocha flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm text-cyan-cold">ac_unit</span> -2°C Sensación
+              <Snowflake size={14} className="text-cyan-cold" aria-hidden="true" /> -2°C Sensación
             </span>
           </div>
           
@@ -139,7 +171,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             {/* CofiDúo Badge Button */}
             <button className="bg-terracotta text-white font-display font-bold text-xs uppercase px-3.5 py-1.5 rounded-full brutal-border shadow-brutal-sm hover:translate-x-0.5 hover:translate-y-0.5 transition-transform flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm text-white">favorite</span>
+              <Heart size={14} className="text-white" aria-hidden="true" />
               <span className="hidden sm:inline">CofiDúo:</span> {userFirstName} & Pareja ☕
               <span className="bg-white text-terracotta text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ml-0.5">Día 125</span>
             </button>
@@ -180,7 +212,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-6 pt-4 border-t-2 border-dashed border-espresso-ink/30 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-bold">
-                <span className="material-symbols-outlined text-crema-gold text-lg">local_fire_department</span>
+                <Flame size={18} className="text-crema-gold" aria-hidden="true" />
                 <span>Antojo sugerido de hoy: <strong className="underline">Submarino con Churros en Plaza 10 de Febrero</strong></span>
               </div>
               <span className="text-xs font-display font-bold uppercase bg-yellow-action px-2.5 py-1 rounded brutal-border-2 shadow-brutal-sm">
@@ -194,7 +226,7 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-lg bg-cyan-cold brutal-border shadow-brutal-sm flex items-center justify-center text-espresso-ink">
-                  <span className="material-symbols-outlined text-2xl font-bold">ac_unit</span>
+                  <Snowflake size={24} aria-hidden="true" />
                 </div>
                 <div>
                   <span className="text-xs font-display font-bold uppercase tracking-wider text-deep-mocha">Clima Altiplano Oruro</span>
@@ -211,7 +243,7 @@ export default function DashboardPage() {
             {/* Advisory Box */}
             <div className="my-4 bg-white/90 p-3.5 rounded-lg brutal-border-2 border-dashed border-espresso-ink">
               <div className="flex items-center gap-2 text-xs font-bold text-espresso-ink mb-1">
-                <span className="material-symbols-outlined text-sm text-terracotta">emergency_heat</span>
+                <Thermometer size={14} className="text-terracotta" aria-hidden="true" />
                 <span>Recomendación Barista para el Frío:</span>
               </div>
               <p className="text-xs text-deep-mocha/90 leading-relaxed">
@@ -255,7 +287,7 @@ export default function DashboardPage() {
                   <div className="pt-2">
                     <div className="flex justify-between items-center text-xs font-display font-bold mb-1.5">
                       <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-sm text-leaf-green">verified</span> Pasaporte Compartido
+                        <BadgeCheck size={14} className="text-leaf-green" aria-hidden="true" /> Pasaporte Compartido
                       </span>
                       <span className="bg-white px-2 py-0.5 rounded brutal-border-2 text-espresso-ink">8 de 10 Sellos</span>
                     </div>
@@ -283,7 +315,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <Link className="w-full bg-terracotta hover:bg-[#c76545] text-white font-display font-bold text-xs uppercase py-2.5 px-3 rounded-lg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center gap-1.5" href="/matcher">
-                    <span className="material-symbols-outlined text-base">bolt</span> Abrir Matcher
+                    <Zap size={16} aria-hidden="true" /> Abrir Matcher
                   </Link>
                 </div>
               </div>
@@ -293,7 +325,7 @@ export default function DashboardPage() {
             <section>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display font-black text-lg text-espresso-ink uppercase tracking-tight flex items-center gap-2">
-                  <span className="material-symbols-outlined text-crema-gold">dashboard_customize</span> Acciones Rápidas
+                  <LayoutGrid size={24} className="text-crema-gold" aria-hidden="true" /> Acciones Rápidas
                 </h3>
                 <span className="text-xs font-display font-bold uppercase text-deep-mocha/70">Atajos de Mesa & Salida</span>
               </div>
@@ -302,7 +334,7 @@ export default function DashboardPage() {
                 <Link className="bg-white rounded-xl brutal-border shadow-brutal p-4 brutal-card group flex items-center justify-between" href="/matcher">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-lg bg-terracotta/20 text-terracotta brutal-border-2 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <span className="material-symbols-outlined text-2xl font-bold">style</span>
+                      <Layers size={24} aria-hidden="true" />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -312,13 +344,13 @@ export default function DashboardPage() {
                       <p className="text-xs text-deep-mocha/80">Hagan match de antojo en vivo</p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-espresso-ink group-hover:translate-x-1 transition-transform">chevron_right</span>
+                  <ChevronRight size={24} className="text-espresso-ink group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </Link>
                 {/* Card 2: Explorar Rutas */}
                 <Link className="bg-white rounded-xl brutal-border shadow-brutal p-4 brutal-card group flex items-center justify-between" href="/explorar">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-lg bg-crema-gold/20 text-deep-mocha brutal-border-2 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <span className="material-symbols-outlined text-2xl font-bold">map</span>
+                      <Map size={24} aria-hidden="true" />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -328,13 +360,13 @@ export default function DashboardPage() {
                       <p className="text-xs text-deep-mocha/80">Cafés de especialidad cerca</p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-espresso-ink group-hover:translate-x-1 transition-transform">chevron_right</span>
+                  <ChevronRight size={24} className="text-espresso-ink group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </Link>
                 {/* Card 3: Validar PIN */}
                 <Link className="bg-white rounded-xl brutal-border shadow-brutal p-4 brutal-card group flex items-center justify-between" href="/checkin">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-lg bg-leaf-green/20 text-leaf-green brutal-border-2 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <span className="material-symbols-outlined text-2xl font-bold">pin</span>
+                      <Pin size={24} aria-hidden="true" />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -344,13 +376,13 @@ export default function DashboardPage() {
                       <p className="text-xs text-deep-mocha/80">Check-in rápido en barra o caja</p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-espresso-ink group-hover:translate-x-1 transition-transform">chevron_right</span>
+                  <ChevronRight size={24} className="text-espresso-ink group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </Link>
                 {/* Card 4: Diario Dúo */}
                 <Link className="bg-white rounded-xl brutal-border shadow-brutal p-4 brutal-card group flex items-center justify-between" href="/diario">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-lg bg-yellow-action/30 text-espresso-ink brutal-border-2 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <span className="material-symbols-outlined text-2xl font-bold">auto_stories</span>
+                      <BookOpen size={24} aria-hidden="true" />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -360,7 +392,7 @@ export default function DashboardPage() {
                       <p className="text-xs text-deep-mocha/80">Recuerdos, polaroids y notas</p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-espresso-ink group-hover:translate-x-1 transition-transform">chevron_right</span>
+                  <ChevronRight size={24} className="text-espresso-ink group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </Link>
               </div>
             </section>
@@ -370,12 +402,12 @@ export default function DashboardPage() {
               {/* Expanded Search Bar */}
               <div className="relative flex items-stretch">
                 <div className="relative flex-1">
-                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-deep-mocha text-2xl">search</span>
+                  <Search size={24} className="absolute left-4 top-1/2 -translate-y-1/2 text-deep-mocha" aria-hidden="true" />
                   <input className="w-full bg-white brutal-border rounded-l-xl py-3.5 pl-12 pr-4 text-sm font-medium text-espresso-ink placeholder:text-deep-mocha/50 focus:outline-none focus:ring-4 focus:ring-crema-gold/40 shadow-brutal-sm" placeholder="¿Qué café o postre se te antoja hoy? (ej. Submarino con churros, Mocaccino, Waffle...)" type="text" />
                 </div>
                 <button className="bg-yellow-action hover:bg-yellow-300 text-espresso-ink font-display font-black text-xs uppercase px-6 brutal-border border-l-0 rounded-r-xl shadow-brutal-sm brutal-btn flex items-center gap-2">
                   <span>Buscar</span>
-                  <span className="material-symbols-outlined text-sm">tune</span>
+                  <SlidersHorizontal size={14} aria-hidden="true" />
                 </button>
               </div>
               {/* Horizontal Filter Chips Scroll */}
@@ -430,7 +462,7 @@ export default function DashboardPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs font-bold text-deep-mocha">
                       <span className="flex items-center gap-1 uppercase tracking-wide">
-                        <span className="material-symbols-outlined text-sm text-crema-gold">storefront</span> Café del Socavón
+                        <Store size={14} className="text-crema-gold" aria-hidden="true" /> Café del Socavón
                       </span>
                       <span className="flex items-center gap-1 bg-cream-bg px-2 py-0.5 rounded brutal-border-2 text-espresso-ink">
                         ★ 4.9 <span className="text-deep-mocha/60 font-normal">(142)</span>
@@ -445,23 +477,23 @@ export default function DashboardPage() {
                     {/* Amenity Pills */}
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       <span className="bg-cream-bg text-deep-mocha text-[11px] font-bold px-2 py-0.5 rounded brutal-border-2 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs">near_me</span> A 350m (Plaza 10 de Feb)
+                        <Navigation size={12} aria-hidden="true" /> A 350m (Plaza 10 de Feb)
                       </span>
                       <span className="bg-cream-bg text-deep-mocha text-[11px] font-bold px-2 py-0.5 rounded brutal-border-2 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs">wifi</span> Wifi Rápido
+                        <Wifi size={12} aria-hidden="true" /> Wifi Rápido
                       </span>
                       <span className="bg-cream-bg text-deep-mocha text-[11px] font-bold px-2 py-0.5 rounded brutal-border-2 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs">radiator</span> Calefacción
+                        <Heater size={12} aria-hidden="true" /> Calefacción
                       </span>
                     </div>
                   </div>
                   {/* Action Row */}
                   <div className="flex items-center gap-3 pt-2">
                     <Link className="flex-1 bg-crema-gold hover:bg-gold-light text-espresso-ink font-display font-black text-xs uppercase py-2.5 px-4 rounded-lg brutal-border shadow-brutal-sm brutal-btn text-center flex items-center justify-center gap-2" href="/cafe/socavon">
-                      <span className="material-symbols-outlined text-base">map</span> Ver en Mapa & Menú
+                      <Map size={16} aria-hidden="true" /> Ver en Mapa & Menú
                     </Link>
-                    <button className="w-10 h-10 rounded-lg bg-white hover:bg-cream-bg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center text-espresso-ink" title="Guardar favorito">
-                      <span className="material-symbols-outlined text-lg">bookmark</span>
+                    <button className="w-10 h-10 rounded-lg bg-white hover:bg-cream-bg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center text-espresso-ink" title="Guardar favorito" aria-label="Guardar favorito">
+                      <Bookmark size={18} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -472,7 +504,7 @@ export default function DashboardPage() {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-display font-black text-xl text-espresso-ink uppercase tracking-tight flex items-center gap-2">
-                  <span className="material-symbols-outlined text-crema-gold">local_cafe</span> Cafeterías en Oruro
+                  <Coffee size={24} className="text-crema-gold" aria-hidden="true" /> Cafeterías en Oruro
                 </h3>
                 <div className="flex items-center gap-2 text-xs font-display font-bold">
                   <span className="text-deep-mocha">Ordenar por:</span>
@@ -522,7 +554,7 @@ export default function DashboardPage() {
                   <div className="p-4 pt-0">
                     <Link className="w-full bg-crema-gold hover:bg-gold-light text-espresso-ink font-display font-bold text-xs uppercase py-2 rounded-lg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center gap-1" href="/cafe/central">
                       <span>Ver Menú & Promos</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -564,7 +596,7 @@ export default function DashboardPage() {
                   <div className="p-4 pt-0">
                     <Link className="w-full bg-crema-gold hover:bg-gold-light text-espresso-ink font-display font-bold text-xs uppercase py-2 rounded-lg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center gap-1" href="/cafe/moccoa">
                       <span>Ver Menú & Promos</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -606,7 +638,7 @@ export default function DashboardPage() {
                   <div className="p-4 pt-0">
                     <Link className="w-full bg-crema-gold hover:bg-gold-light text-espresso-ink font-display font-bold text-xs uppercase py-2 rounded-lg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center gap-1" href="/cafe/grano-alma">
                       <span>Ver Menú & Promos</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -648,7 +680,7 @@ export default function DashboardPage() {
                   <div className="p-4 pt-0">
                     <Link className="w-full bg-crema-gold hover:bg-gold-light text-espresso-ink font-display font-bold text-xs uppercase py-2 rounded-lg brutal-border shadow-brutal-sm brutal-btn flex items-center justify-center gap-1" href="/cafe/rincon">
                       <span>Ver Menú & Promos</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -656,7 +688,7 @@ export default function DashboardPage() {
               {/* Bottom Infinite Scroll Indicator */}
               <div className="text-center pt-3">
                 <button className="bg-white hover:bg-cream-bg text-espresso-ink font-display font-bold text-xs uppercase px-5 py-2.5 rounded-lg brutal-border shadow-brutal-sm brutal-btn inline-flex items-center gap-2">
-                  <span className="material-symbols-outlined text-base animate-spin">sync</span> Cargar 6 cafeterías más de Oruro...
+                  <RefreshCw size={16} className="animate-spin" aria-hidden="true" /> Cargar 6 cafeterías más de Oruro...
                 </button>
               </div>
             </section>
@@ -669,7 +701,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-leaf-green text-white brutal-border-2 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-lg">loyalty</span>
+                    <Stamp size={18} aria-hidden="true" />
                   </div>
                   <h3 className="font-display font-black text-lg text-espresso-ink uppercase tracking-tight">Pasaporte Cafetero</h3>
                 </div>
@@ -684,7 +716,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col items-center text-center group cursor-pointer">
                   <div className="w-14 h-14 rounded-full bg-leaf-green/20 brutal-border flex flex-col items-center justify-center -rotate-2 group-hover:rotate-0 transition-transform shadow-brutal-sm">
                     <span className="font-display font-black text-xs text-leaf-green">KC</span>
-                    <span className="material-symbols-outlined text-xs text-leaf-green">check</span>
+                    <Check size={12} className="text-leaf-green" aria-hidden="true" />
                   </div>
                   <span className="font-display font-bold text-[10px] mt-1.5 text-espresso-ink truncate w-full">Kory Café</span>
                   <span className="text-[9px] text-deep-mocha/60">14 Oct</span>
@@ -693,7 +725,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col items-center text-center group cursor-pointer">
                   <div className="w-14 h-14 rounded-full bg-terracotta/20 brutal-border flex flex-col items-center justify-center rotate-3 group-hover:rotate-0 transition-transform shadow-brutal-sm">
                     <span className="font-display font-black text-xs text-terracotta">EP</span>
-                    <span className="material-symbols-outlined text-xs text-terracotta">check</span>
+                    <Check size={12} className="text-terracotta" aria-hidden="true" />
                   </div>
                   <span className="font-display font-bold text-[10px] mt-1.5 text-espresso-ink truncate w-full">El Pagador</span>
                   <span className="text-[9px] text-deep-mocha/60">22 Oct</span>
@@ -702,7 +734,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col items-center text-center group cursor-pointer">
                   <div className="w-14 h-14 rounded-full bg-crema-gold/20 brutal-border flex flex-col items-center justify-center -rotate-3 group-hover:rotate-0 transition-transform shadow-brutal-sm">
                     <span className="font-display font-black text-xs text-deep-mocha">CH</span>
-                    <span className="material-symbols-outlined text-xs text-deep-mocha">check</span>
+                    <Check size={12} className="text-deep-mocha" aria-hidden="true" />
                   </div>
                   <span className="font-display font-bold text-[10px] mt-1.5 text-espresso-ink truncate w-full">Chocolat</span>
                   <span className="text-[9px] text-deep-mocha/60">Ayer</span>
@@ -710,7 +742,7 @@ export default function DashboardPage() {
                 {/* Stamp 4: Siguiente (Pending) */}
                 <div className="flex flex-col items-center text-center group cursor-pointer">
                   <div className="w-14 h-14 rounded-full bg-cream-bg brutal-border-2 border-dashed flex flex-col items-center justify-center group-hover:scale-105 transition-transform">
-                    <span className="material-symbols-outlined text-base text-deep-mocha/50">add</span>
+                    <Plus size={16} className="text-deep-mocha/50" aria-hidden="true" />
                   </div>
                   <span className="font-display font-bold text-[10px] mt-1.5 text-deep-mocha/70 truncate w-full">Próximo</span>
                   <span className="text-[9px] text-leaf-green font-bold">+50 Pts</span>
@@ -718,7 +750,7 @@ export default function DashboardPage() {
               </div>
               {/* Altitude Tip Notice Box */}
               <div className="mt-4 p-3 bg-cream-bg rounded-lg brutal-border-2 flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-crema-gold text-lg shrink-0 mt-0.5">lightbulb</span>
+                <Lightbulb size={18} className="text-crema-gold shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs">
                   <span className="font-bold text-espresso-ink">Tip de Altura:</span> Pide tu café con granos de Caranavi con tostado medio para mantener la calidez corporal sin elevar tu presión.
                 </div>
@@ -726,7 +758,7 @@ export default function DashboardPage() {
               <div className="mt-4 pt-3 border-t-2 border-dashed border-espresso-ink/20 flex items-center justify-between">
                 <span className="text-xs font-bold text-deep-mocha">Nivel de Pasaporte: <strong className="text-espresso-ink">Explorador Fiel</strong></span>
                 <Link className="text-xs font-display font-bold uppercase text-deep-mocha hover:underline flex items-center gap-1" href="/diario">
-                  Ver Pasaporte Completo <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  Ver Pasaporte Completo <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             </section>
@@ -757,7 +789,7 @@ export default function DashboardPage() {
                         <strong className="font-bold">Sofía & Mateo</strong> certificaron visita con PIN en <span className="font-semibold text-deep-mocha">Café del Socavón</span>.
                       </p>
                       <span className="text-[10px] text-deep-mocha/60 flex items-center gap-1 mt-0.5">
-                        <span className="material-symbols-outlined text-[12px] text-leaf-green">verified</span> Hace 2 minutos • Submarino doble
+                        <BadgeCheck size={12} className="text-leaf-green" aria-hidden="true" /> Hace 2 minutos • Submarino doble
                       </span>
                     </div>
                   </div>
@@ -795,7 +827,7 @@ export default function DashboardPage() {
             <section className="bg-yellow-action/20 rounded-xl brutal-border shadow-brutal p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-display font-black text-lg text-espresso-ink uppercase tracking-tight flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-terracotta">social_leaderboard</span> Reto Dúo de la Semana
+                  <Trophy size={24} className="text-terracotta" aria-hidden="true" /> Reto Dúo de la Semana
                 </h3>
                 <span className="bg-yellow-action text-espresso-ink font-display font-bold text-[10px] px-2 py-0.5 rounded brutal-border-2">
                   Activo
@@ -824,8 +856,8 @@ export default function DashboardPage() {
                     <span className="text-[11px] text-deep-mocha/70">4 spots emblemáticos • 1.2 km</span>
                   </div>
                 </div>
-                <button className="bg-white hover:bg-cream-bg text-espresso-ink p-1.5 rounded brutal-border-2 hover:shadow-brutal-sm transition-all" title="Ver ruta">
-                  <span className="material-symbols-outlined text-sm">navigation</span>
+                <button className="bg-white hover:bg-cream-bg text-espresso-ink p-1.5 rounded brutal-border-2 hover:shadow-brutal-sm transition-all" title="Ver ruta" aria-label="Ver ruta">
+                  <Navigation size={14} aria-hidden="true" />
                 </button>
               </div>
             </section>

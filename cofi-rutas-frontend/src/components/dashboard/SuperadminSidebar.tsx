@@ -131,9 +131,7 @@ export const SuperadminSidebar: React.FC<SuperadminSidebarProps> = ({
           <div className="space-y-4">
             <div className="p-3 bg-surface brutalist-border brutalist-shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-terracotta" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  coffee_maker
-                </span>
+                <Coffee size={24} className="text-terracotta" aria-hidden="true" />
                 <div>
                   <h2 className="text-label-md font-headline-sm font-bold uppercase text-structural-ink tracking-tight">
                     CofiRutas HQ
@@ -195,9 +193,7 @@ export const SuperadminSidebar: React.FC<SuperadminSidebarProps> = ({
       <div className="space-y-4">
         <div className="p-3 bg-surface brutalist-border brutalist-shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-terracotta" style={{ fontVariationSettings: "'FILL' 1" }}>
-              coffee_maker
-            </span>
+            <Coffee size={24} className="text-terracotta" aria-hidden="true" />
             <div>
               <h2 className="text-label-md font-headline-sm font-bold uppercase text-structural-ink tracking-tight">
                 CofiRutas HQ
