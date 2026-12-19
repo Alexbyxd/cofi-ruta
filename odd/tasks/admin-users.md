@@ -64,12 +64,12 @@ y sin espacios en los extremos.
 
 | ID | Specs | Ruta | Alcance | Commit |
 |----|-------|------|---------|--------|
-| T1 | S1, S2, S4, S5, S6 | `cofi-ruta-backend/src/users/`, `app.module.ts` | Módulo, controller, service, DTOs Zod y errores de dominio. | _pendiente_ |
-| T2 | S5, S6 | `cofi-ruta-backend/src/users/*.spec.ts`, `test/db/users.spec.ts` | Specs unitarios (servicio y controller) y de DB, con la matriz de roles. | _pendiente_ |
-| T3 | S7 | `DESIGN.md` | Secciones de tabla admin, modales y filtros. | _pendiente_ |
-| T4 | S8 | `cofi-rutas-frontend/src/services/users.service.ts`, `src/types/users.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | _pendiente_ |
-| T5 | S1, S2, S3, S7, S8 | `app/admin/users/page.tsx`, `src/components/dashboard/`, `SuperadminSidebar.tsx` | Pantalla con tabla, búsqueda, filtros, paginación y modal de alta/edición; el ítem Users del sidebar apunta a `/admin/users`. | _pendiente_ |
-| T6 | S5, S6, S8 | — | Matriz de roles por HTTP real contra el stack y verificación de punta a punta. | _pendiente_ |
+| T1 | S1, S2, S4, S5, S6 | `cofi-ruta-backend/src/users/`, `app.module.ts` | Módulo, controller, service, DTOs Zod y errores de dominio. | `b6f030d` |
+| T2 | S5, S6 | `cofi-ruta-backend/src/users/*.spec.ts`, `test/db/users.spec.ts` | Specs unitarios (servicio y controller) y de DB, con la matriz de roles. | `b6f030d` |
+| T3 | S7 | `DESIGN.md` | Secciones de tabla admin, modales y filtros. | `bb0b8cc` |
+| T4 | S8 | `cofi-rutas-frontend/src/services/users.service.ts`, `src/types/users.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | `6aee2d6` |
+| T5 | S1, S2, S3, S7, S8 | `app/admin/users/page.tsx`, `src/components/dashboard/`, `SuperadminSidebar.tsx` | Pantalla con tabla, búsqueda, filtros, paginación y modal de alta/edición; el ítem Users del sidebar apunta a `/admin/users`. | `6aee2d6` |
+| T6 | S5, S6, S8 | — | Matriz de roles por HTTP real contra el stack y verificación de punta a punta. | `_pendiente_` → ver L5 |
 
 ## Fuera de alcance
 
@@ -107,3 +107,37 @@ y sin espacios en los extremos.
 - `DESIGN.md` no tenía spec de tabla admin, modal ni formularios.
 - Tests de DB: `test/jest-db.json` sobre `test/db/*.spec.ts`, `truncateAll` entre casos,
   `DATABASE_URL_TEST` obligatoria.
+
+### L4 (evidencia de ejecución, 2026-12-19)
+
+- Backend: `pnpm test:unit` 178/178 y `pnpm test:db` 77/77 (52 unitarios y 17 de DB nuevos), con la
+  suite completa re-corrida. `DATABASE_URL_TEST` no vive en el contenedor: el spec deriva
+  `cofi_rutas_db_test` desde el `DATABASE_URL` propio (la base ya existía con las migraciones).
+- Frontend: `pnpm test` 37/37 (8 archivos), `tsc --noEmit` limpio, `pnpm lint` 0 errores y 54
+  warnings preexistentes.
+- `/admin/users` sin cookie responde 307 a `/login`; el chequeo de cookie del servidor s—lo corta el
+  primer render an—nimo y el gate del cliente (`useAuth` + `panel-access` + `resolvePanelAccess`)
+  sigue siendo el que autoriza.
+- El servicio omite los filtros vac—os al armar la query, as— que el schema estricto del backend
+  nunca recibe un valor en blanco.
+- T6 (matriz por HTTP real) queda pendiente: el `TEST_USER_PASSWORD` del `.env` ya no es el que us—
+  el worker para sembrar, y el agente no puede leer ese archivo.
+
+### L5 (matriz por HTTP real, 2026-12-19)
+
+Con el `TEST_USER_PASSWORD` que pasó el dueño, contra `http://localhost:3001/api/v1`:
+
+- `GET /admin/users`: `test-superadmin` 200; `test-owner`, `test-manager`, `test-staff` y `test-user`
+  403. `GET http://localhost:3000/admin/users` con la cookie del superadmin: 200; sin cookie: 307.
+- `POST /admin/users`: 201, con el email normalizado (`  ZZ-VERIF-…@…  ` → minúsculas sin espacios);
+  duplicado → `409 USER_EMAIL_TAKEN`; password corta → `400` con
+  `errors: [{ field: 'password', message: 'La contraseña debe tener al menos 8 caracteres' }]`.
+- `PATCH /admin/users/:id`: renombrar y desactivar (200, `isActive: false`); id inexistente →
+  `404 USER_NOT_FOUND`; sobre la propia cuenta → `409 CANNOT_MODIFY_SELF` tanto al desactivarse como
+  al quitarse `SUPERADMIN`.
+- Filtros y paginación: `role=SUPERADMIN` → 2; `isActive=false` → el usuario de prueba; `search=verif`
+  → 1; `limit=2&page=2` → 2 filas de 9. `role=NOPE` y `role=` (vacío) → `400` con `field: 'role'`,
+  como pide el schema estricto (el servicio del frontend omite los filtros vacíos).
+- `LAST_SUPERADMIN_PROTECTED` no se probó en vivo — quitarlo exigiría degradar al único superadmin
+  activo y dejarlo fuera del panel; lo cubre el spec de DB con el test de barrera ×20.
+- El usuario temporal del POST se borró de la base: el listado volvió a 8 cuentas.
