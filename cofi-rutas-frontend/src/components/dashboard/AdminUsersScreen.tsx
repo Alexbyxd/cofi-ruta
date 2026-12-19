@@ -24,6 +24,7 @@ import { UserFilterChips } from './UserFilterChips';
 import { UsersTable } from './UsersTable';
 import { UsersPagination } from './UsersPagination';
 import { UserFormModal } from './UserFormModal';
+import { DeactivateUserModal } from './DeactivateUserModal';
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1'
@@ -81,6 +82,7 @@ export function AdminUsersScreen() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRow | null>(null);
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<UserRow | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -262,24 +264,22 @@ export function AdminUsersScreen() {
 
   const handleDeactivate = async (target: UserRow) => {
     if (deactivatingId) return;
+    // La baja se confirma en el modal, no con el diálogo nativo del navegador.
+    setActionError(null);
+    setDeactivateTarget(target);
+  };
 
-    const confirmed =
-      typeof window === 'undefined'
-        ? true
-        : window.confirm(
-            `¿Desactivar a ${target.fullName}? La cuenta no se borra, sólo deja de tener acceso.`,
-          );
-    if (!confirmed) return;
+  const confirmDeactivate = async () => {
+    if (!deactivateTarget || deactivatingId) return;
+    const target = deactivateTarget;
 
     setDeactivatingId(target.id);
-    setActionError(null);
     try {
       await usersService.updateUser(target.id, { isActive: false });
       setListError(null);
       setListLoading(true);
       setReloadKey((value) => value + 1);
-    } catch (error) {
-      setActionError(usersErrorMessage(error));
+      setDeactivateTarget(null);
     } finally {
       setDeactivatingId(null);
     }
@@ -423,6 +423,16 @@ export function AdminUsersScreen() {
           onUpdate={handleUpdate}
         />
       )}
+
+      <DeactivateUserModal
+        key={deactivateTarget?.id ?? 'no-deactivate-target'}
+        isOpen={deactivateTarget !== null}
+        user={deactivateTarget}
+        onClose={() => {
+          if (!deactivatingId) setDeactivateTarget(null);
+        }}
+        onConfirm={confirmDeactivate}
+      />
     </div>
   );
 }

@@ -49,6 +49,11 @@ S8: "conecta el frontend con el backend para que guarde datos y demas". La panta
 por la API (`src/services/users.service.ts`), con estados de carga, vacío y error. Sin arrays
 mock en el componente.
 
+S9: "para desactivar no existe el modal incluilo". Desactivar se confirma en un modal propio
+(`DeactivateUserModal`), nunca en el diálogo nativo del navegador: nombra la cuenta, dice que no
+se borra la fila, y el botón de confirmar usa el estilo Accent (terracotta) según `DESIGN.md`,
+"Destructive Confirmation".
+
 ### Contrato de API
 
 | Método | Ruta | Body / Query | Respuesta |
@@ -70,6 +75,7 @@ y sin espacios en los extremos.
 | T4 | S8 | `cofi-rutas-frontend/src/services/users.service.ts`, `src/types/users.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | `6aee2d6` |
 | T5 | S1, S2, S3, S7, S8 | `app/admin/users/page.tsx`, `src/components/dashboard/`, `SuperadminSidebar.tsx` | Pantalla con tabla, búsqueda, filtros, paginación y modal de alta/edición; el ítem Users del sidebar apunta a `/admin/users`. | `6aee2d6` |
 | T6 | S5, S6, S8 | — | Matriz de roles por HTTP real contra el stack y verificación de punta a punta. | `_pendiente_` → ver L5 |
+| T7 | S9 | `src/components/dashboard/DeactivateUserModal.tsx`, `AdminUsersScreen.tsx`, `DESIGN.md` | Modal de confirmación de baja con su spec. | este commit |
 
 ## Fuera de alcance
 
@@ -141,3 +147,18 @@ Con el `TEST_USER_PASSWORD` que pasó el dueño, contra `http://localhost:3001/a
 - `LAST_SUPERADMIN_PROTECTED` no se probó en vivo — quitarlo exigiría degradar al único superadmin
   activo y dejarlo fuera del panel; lo cubre el spec de DB con el test de barrera ×20.
 - El usuario temporal del POST se borró de la base: el listado volvió a 8 cuentas.
+
+### L6 (verbatim, 2026-12-19)
+
+"para desactivar no existe el modal incluilo"
+
+### L7 (evidencia de L6, 2026-12-19)
+
+- `handleDeactivate` en `AdminUsersScreen.tsx` usaba `window.confirm`; se reemplazó por
+  `DeactivateUserModal`, montado junto al `UserFormModal`.
+- RED: `DeactivateUserModal.spec.tsx` falló con `Cannot find package
+  '@/services/users.service'` — el repo no tiene alias de vitest, así que el componente importa con
+  rutas relativas.
+- El lint rechazó `setState` sincrónico dentro del cuerpo de un `useEffect`; el reset del error
+  pasó a los manejadores de cierre.
+- GREEN: 9 archivos / 42 tests, `tsc --noEmit` limpio, `lint` 0 errores.

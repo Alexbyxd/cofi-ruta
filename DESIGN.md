@@ -227,6 +227,7 @@ The design system employs softened geometric forms to blend brutalist edge with 
 - **Field Labels:** uppercase `Space Grotesk` 700 at `11px` with `0.06em` tracking, sitting above the input.
 - **Inputs:** follow the Input Fields spec. An invalid field swaps its border to `#BA1A1A` and prints the message in `#BA1A1A` `DM Sans` `12px` directly under the field.
 - **Footer:** secondary action (white) on the left, primary action (Crema Gold) on the right, both uppercase. While a request is in flight the primary button is disabled and pressed; a failed submit keeps the modal open and prints the error above the footer.
+- **Destructive Confirmation:** its own modal, never a browser dialog. Eyebrow `Confirmá la baja`, the title in `Space Grotesk` 900, an `AlertTriangle` in Terracotta `#DE7C5A`, the consequence spelled out in one sentence (`la cuenta no se borra`), the target's name and email, and the confirm button in the Accent style (`#DE7C5A` fill, white uppercase) so it never reads as the primary `Guardar` action. Cancel keeps the white secondary style; both disable and the confirm depresses while the request is in flight.
 
 ### Search, Filters & Pagination
 - **Search:** input with a leading `Search` icon (`lucide-react`), Input Fields spec, full width on mobile.
