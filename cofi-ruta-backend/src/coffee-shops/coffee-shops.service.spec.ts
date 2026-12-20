@@ -258,6 +258,7 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
     coffeeShop: {
       findMany: jest.Mock;
       count: jest.Mock;
+      groupBy: jest.Mock;
       findUnique: jest.Mock;
       create: jest.Mock;
       update: jest.Mock;
@@ -280,6 +281,7 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       coffeeShop: {
         findMany: jest.fn(),
         count: jest.fn(),
+        groupBy: jest.fn().mockResolvedValue([]),
         findUnique: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
@@ -330,6 +332,74 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       where: Record<string, unknown>;
     };
     expect(args.where).not.toHaveProperty('merchantStaff');
+  });
+
+  it('returns status counts over the whole visible set ignoring the filters', async () => {
+    prisma.coffeeShop.findMany.mockResolvedValue([]);
+    prisma.coffeeShop.count.mockResolvedValue(1);
+    prisma.coffeeShop.groupBy.mockResolvedValue([
+      { status: 'ACTIVE', _count: { _all: 2 } },
+      { status: 'DRAFT', _count: { _all: 1 } },
+      { status: 'SUSPENDED', _count: { _all: 3 } },
+    ]);
+
+    const result = await service.list(
+      { page: 1, limit: 20, status: 'SUSPENDED', search: 'centro' },
+      'u-super',
+      'SUPERADMIN',
+    );
+
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledTimes(1);
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: {},
+      orderBy: { status: 'asc' },
+      _count: { _all: true },
+    });
+    expect(result).toEqual({
+      data: [],
+      total: 1,
+      page: 1,
+      limit: 20,
+      counts: { total: 6, active: 2, draft: 1, suspended: 3 },
+    });
+    expect(Object.keys(result).sort()).toEqual([
+      'counts',
+      'data',
+      'limit',
+      'page',
+      'total',
+    ]);
+  });
+
+  it('scopes the status counts to the shops the OWNER owns', async () => {
+    prisma.coffeeShop.findMany.mockResolvedValue([]);
+    prisma.coffeeShop.count.mockResolvedValue(0);
+    prisma.coffeeShop.groupBy.mockResolvedValue([
+      { status: 'ACTIVE', _count: { _all: 1 } },
+    ]);
+
+    const result = await service.list(
+      { page: 1, limit: 20, status: 'DRAFT' },
+      'u-owner',
+      'USER',
+    );
+
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: {
+        merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+      },
+      orderBy: { status: 'asc' },
+      _count: { _all: true },
+    });
+    expect(result.total).toBe(0);
+    expect(result.counts).toEqual({
+      total: 1,
+      active: 1,
+      draft: 0,
+      suspended: 0,
+    });
   });
 
   it('forbids a foreign coffee shop before reading it', async () => {
