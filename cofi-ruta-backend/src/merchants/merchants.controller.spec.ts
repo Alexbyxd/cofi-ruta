@@ -1,8 +1,8 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { MerchantRole } from '@prisma/client';
-import { MERCHANT_ROLES_KEY } from '../auth/decorators/merchant-roles.decorator';
-import { MerchantGuard } from '../auth/guards/merchant.guard';
+import { MERCHANT_ROLES_KEY } from '../common/decorators/merchant-roles.decorator';
+import { MerchantGuard } from '../common/guards/merchant.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma/prisma.service';
 import { createStaffSchema, updateStaffSchema } from './dto/merchants.dto';

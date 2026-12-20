@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { cafesErrors } from './cafes.errors';
+import { cafesErrors } from './catalog.errors';
 import type {
   CafeDetailDto,
   CafeListItemDto,

@@ -4,7 +4,8 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { PairingModule } from './pairing/pairing.module';
-import { CafesModule } from './cafes/cafes.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { PanelAccessModule } from './panel-access/panel-access.module';
 import { GroupsModule } from './groups/groups.module';
 import { MerchantsModule } from './merchants/merchants.module';
 import { UsersModule } from './users/users.module';
@@ -16,7 +17,8 @@ import { CoffeeShopsModule } from './coffee-shops/coffee-shops.module';
     AuthModule,
     PairingModule,
     GroupsModule,
-    CafesModule,
+    CatalogModule,
+    PanelAccessModule,
     MerchantsModule,
     UsersModule,
     CoffeeShopsModule,

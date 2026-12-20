@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { getAuth } from '../better-auth/auth.provider';
+import { getAuth } from '../../auth/better-auth/auth.provider';
 
 interface BetterAuthUser {
   id: string;

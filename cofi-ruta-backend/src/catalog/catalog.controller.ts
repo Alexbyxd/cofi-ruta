@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { CafesService } from './cafes.service';
+import { CafesService } from './catalog.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import {
   cafeSlugParamSchema,

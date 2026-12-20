@@ -9,9 +9,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { MerchantRole } from '@prisma/client';
-import { MerchantRoles } from '../auth/decorators/merchant-roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { MerchantGuard } from '../auth/guards/merchant.guard';
+import { MerchantRoles } from '../common/decorators/merchant-roles.decorator';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { MerchantGuard } from '../common/guards/merchant.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import type { CreateStaffDto, UpdateStaffDto } from './dto/merchants.dto';
 import { createStaffSchema, updateStaffSchema } from './dto/merchants.dto';

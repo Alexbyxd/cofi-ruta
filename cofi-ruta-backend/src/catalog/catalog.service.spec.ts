@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
-import { CafesService } from './cafes.service';
+import { CafesService } from './catalog.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 const decimal = (value: string) => new Prisma.Decimal(value);

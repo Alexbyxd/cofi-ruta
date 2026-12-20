@@ -1,13 +1,13 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { RolesGuard } from './guards/roles.guard';
-import { ACCESS_ROLES_KEY } from './decorators/roles.decorator';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { ACCESS_ROLES_KEY } from '../common/decorators/roles.decorator';
 import { PanelAccessController } from './panel-access.controller';
 
 // Importar el controller arrastra el guard de JWT, que resuelve Better Auth de
 // forma perezosa; el mock evita cargar su ESM en Jest.
-jest.mock('./better-auth/auth.provider', () => ({
+jest.mock('../auth/better-auth/auth.provider', () => ({
   getAuth: () => ({ api: { getSession: () => Promise.resolve(null) } }),
 }));
 

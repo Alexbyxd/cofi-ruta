@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { CafesService } from './cafes.service';
-import { CafesController } from './cafes.controller';
+import { CafesService } from './catalog.service';
+import { CafesController } from './catalog.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
@@ -9,4 +9,4 @@ import { PrismaModule } from '../prisma/prisma.module';
   providers: [CafesService],
   exports: [CafesService],
 })
-export class CafesModule {}
+export class CatalogModule {}

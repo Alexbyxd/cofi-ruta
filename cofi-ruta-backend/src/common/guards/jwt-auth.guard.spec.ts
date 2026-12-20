@@ -1,8 +1,8 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { getAuth } from '../better-auth/auth.provider';
+import { getAuth } from '../../auth/better-auth/auth.provider';
 
-jest.mock('../better-auth/auth.provider', () => ({
+jest.mock('../../auth/better-auth/auth.provider', () => ({
   getAuth: jest.fn(),
 }));
 
