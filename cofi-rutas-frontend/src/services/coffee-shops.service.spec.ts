@@ -81,11 +81,13 @@ const STAFF = {
 
 describe('CoffeeShopsService', () => {
   it('lists coffee shops with filters, credentials and omits empty filters', async () => {
+    const counts = { total: 22, active: 18, draft: 2, suspended: 2 };
     const fetchImpl = mockFetch({
       data: [SHOP_ROW],
       total: 1,
       page: 1,
       limit: 20,
+      counts,
     });
     const service = new CoffeeShopsService(BASE, fetchImpl);
 
@@ -97,6 +99,7 @@ describe('CoffeeShopsService', () => {
     });
     expect(response.data).toHaveLength(1);
     expect(response.total).toBe(1);
+    expect(response.counts).toEqual(counts);
 
     const [url, init] = callsOf(fetchImpl)[0];
     const first = new URL(url);

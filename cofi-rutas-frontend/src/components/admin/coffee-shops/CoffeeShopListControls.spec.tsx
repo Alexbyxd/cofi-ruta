@@ -6,7 +6,7 @@ import { CoffeeShopsPagination } from './CoffeeShopsPagination';
 import { CoffeeShopStatusChip } from './CoffeeShopStatusChip';
 
 describe('CoffeeShopStatusFilterChips', () => {
-  it('offers ALL / DRAFT / ACTIVE / SUSPENDED chips with the active one highlighted', () => {
+  it('offers Todas / Activas / Borrador / Suspendidas chips with icons and highlights the active one', () => {
     const html = ReactDOMServer.renderToString(
       React.createElement(CoffeeShopStatusFilterChips, {
         status: 'DRAFT',
@@ -15,14 +15,15 @@ describe('CoffeeShopStatusFilterChips', () => {
     );
 
     expect(html).toContain('Todas');
-    expect(html).toContain('DRAFT');
-    expect(html).toContain('ACTIVE');
-    expect(html).toContain('SUSPENDED');
+    expect(html).toContain('Activas');
+    expect(html).toContain('Borrador');
+    expect(html).toContain('Suspendidas');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('bg-crema-gold');
+    expect((html.match(/<svg/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
 
-  it('marks only the ALL chip as active when no status filter is set', () => {
+  it('marks only the Todas chip as active when no status filter is set', () => {
     const html = ReactDOMServer.renderToString(
       React.createElement(CoffeeShopStatusFilterChips, {
         status: null,
@@ -31,9 +32,11 @@ describe('CoffeeShopStatusFilterChips', () => {
     );
 
     expect(html.match(/aria-pressed="true"/g) ?? []).toHaveLength(1);
-    expect(html).toMatch(
-      /aria-pressed="true"[^>]*bg-crema-gold[^>]*>Todas</,
-    );
+    const active = html.match(
+      /<button[^>]*aria-pressed="true"[^>]*>[\s\S]*?<\/button>/,
+    )?.[0];
+    expect(active).toContain('Todas');
+    expect(active).toContain('bg-crema-gold');
   });
 });
 
@@ -52,6 +55,7 @@ describe('CoffeeShopStatusChip', () => {
     expect(draft).toContain('Borrador');
     expect(active).toContain('Activa');
     expect(active).toContain('bg-leaf-green');
+    expect(active).toContain('<svg');
     expect(suspended).toContain('Suspendida');
   });
 });

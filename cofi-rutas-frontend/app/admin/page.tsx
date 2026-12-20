@@ -8,9 +8,7 @@ import { CoffeeShopsTable } from '@/components/admin/overview/CoffeeShopsTable';
 import { KPICards } from '@/components/admin/overview/KPICards';
 import { LiveCheckinsFeed } from '@/components/admin/overview/LiveCheckinsFeed';
 import { PINGeneratorModal } from '@/components/admin/overview/PINGeneratorModal';
-import { SuperadminHeader } from '@/components/admin/layout/SuperadminHeader';
-import { SuperadminSidebar } from '@/components/admin/layout/SuperadminSidebar';
-import { AdminBottomNav } from '@/components/admin/layout/AdminBottomNav';
+import { AdminTopBar } from '@/components/admin/layout/AdminTopBar';
 import { resolvePanelAccess } from '@/lib/panel/admin-access';
 import { fetchPanelAccess } from '@/lib/panel/panel-access';
 
@@ -30,11 +28,9 @@ const API_BASE = (
  * screen mobile "Superadmin Dashboard Mobile — CofiRutas".
  */
 export default function AdminPage() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [merchantRole, setMerchantRole] = useState<string | null>(null);
   const [accessResolved, setAccessResolved] = useState(false);
@@ -97,41 +93,23 @@ export default function AdminPage() {
 
   const userName = user.fullName || user.name || 'Operador';
   const userEmail = user.email || '';
-  const avatarUrl = user.avatarUrl ?? user.image ?? undefined;
 
   return (
-    <div className="min-h-screen bg-cream-bg flex">
-      <div className="hidden lg:block">
-        <SuperadminSidebar
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+    <div className="min-h-screen bg-cream-bg">
+      <style jsx global>{`
+        .shadow-brutal-sm { box-shadow: 2px 2px 0px 0px #1A0F0A; }
+        .shadow-brutal { box-shadow: 4px 4px 0px 0px #1A0F0A; }
+        .shadow-brutal-lg { box-shadow: 8px 8px 0px 0px #1A0F0A; }
+      `}</style>
+
+      <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
+        <AdminTopBar
+          user={{ name: userName, email: userEmail, role: access.role }}
+          onSignOut={logout}
         />
       </div>
 
-      <div className="lg:hidden">
-        <SuperadminSidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
-      </div>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <SuperadminHeader
-          user={{
-            name: userName,
-            email: userEmail,
-            avatarUrl,
-            role: access.role,
-          }}
-          sidebarCollapsed={sidebarCollapsed}
-          onMenuClick={() => setSidebarOpen(true)}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
-          onPinGeneratorClick={
-            isOwner ? undefined : () => setPinModalOpen(true)
-          }
-        />
-
-        <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 flex flex-col gap-6">
+      <main className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-display font-bold text-[11px] uppercase tracking-widest text-deep-mocha">
@@ -190,10 +168,7 @@ export default function AdminPage() {
               </div>
             )}
           </section>
-        </main>
-
-        <AdminBottomNav />
-      </div>
+      </main>
 
       {!isOwner && access.canRunGlobalActions && (
         <PINGeneratorModal

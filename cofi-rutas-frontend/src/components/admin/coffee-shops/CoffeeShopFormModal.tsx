@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   createCoffeeShopPayloadSchema,
+  updateCoffeeShopPayloadSchema,
+  type CoffeeShopDetail,
   type CreateCoffeeShopPayload,
+  type UpdateCoffeeShopPayload,
 } from '../../../types/coffee-shops';
 import {
   CoffeeShopsApiError,
@@ -14,7 +17,9 @@ import {
 export interface CoffeeShopFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (payload: CreateCoffeeShopPayload) => Promise<void>;
+  onCreate?: (payload: CreateCoffeeShopPayload) => Promise<void>;
+  coffeeShop?: CoffeeShopDetail | null;
+  onUpdate?: (payload: UpdateCoffeeShopPayload) => Promise<void>;
 }
 
 type FieldName =
@@ -103,17 +108,29 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
   isOpen,
   onClose,
   onCreate,
+  coffeeShop = null,
+  onUpdate,
 }) => {
-  const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
-  const [description, setDescription] = useState('');
-  const [address, setAddress] = useState('');
-  const [neighborhood, setNeighborhood] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
-  const [phone, setPhone] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [instagram, setInstagram] = useState('');
+  const existing = coffeeShop;
+  const isEdit = existing !== null;
+  const [name, setName] = useState(existing?.name ?? '');
+  const [slug, setSlug] = useState(existing?.slug ?? '');
+  const [description, setDescription] = useState(
+    existing?.description ?? '',
+  );
+  const [address, setAddress] = useState(existing?.address ?? '');
+  const [neighborhood, setNeighborhood] = useState(
+    existing?.neighborhood ?? '',
+  );
+  const [latitude, setLatitude] = useState(
+    existing ? String(existing.latitude) : '',
+  );
+  const [longitude, setLongitude] = useState(
+    existing ? String(existing.longitude) : '',
+  );
+  const [phone, setPhone] = useState(existing?.phone ?? '');
+  const [whatsapp, setWhatsapp] = useState(existing?.whatsapp ?? '');
+  const [instagram, setInstagram] = useState(existing?.instagram ?? '');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -145,7 +162,7 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
     setSubmitError(null);
     setFieldErrors({});
 
-    const parsed = createCoffeeShopPayloadSchema.safeParse({
+    const raw = {
       name,
       slug,
       description,
@@ -156,7 +173,10 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
       phone,
       whatsapp,
       instagram,
-    });
+    };
+    const parsed = isEdit
+      ? updateCoffeeShopPayloadSchema.safeParse(raw)
+      : createCoffeeShopPayloadSchema.safeParse(raw);
 
     if (!parsed.success) {
       setFieldErrors(issuesToFieldErrors(parsed.error.issues));
@@ -165,14 +185,25 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
 
     // Los opcionales vacíos no viajan: el DTO del backend valida la forma
     // exacta y un string vacío no es un dato, es la ausencia del dato.
-    const payload: CreateCoffeeShopPayload = { ...parsed.data };
+    const payload = { ...parsed.data } as CreateCoffeeShopPayload &
+      UpdateCoffeeShopPayload;
     for (const field of OPTIONAL_FIELDS) {
       if (!payload[field]) delete payload[field];
     }
 
     setSubmitting(true);
     try {
-      await onCreate(payload);
+      if (isEdit) {
+        if (!onUpdate || !existing) {
+          throw new Error('No se configuró el guardado de la edición.');
+        }
+        await onUpdate(payload);
+      } else {
+        if (!onCreate) {
+          throw new Error('No se configuró el alta de la cafetería.');
+        }
+        await onCreate(payload);
+      }
       setSubmitting(false);
       onClose();
     } catch (error) {
@@ -200,13 +231,13 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="font-display text-[11px] font-bold uppercase tracking-[0.06em] text-deep-mocha">
-              Nueva cafetería
+              {isEdit ? 'Editar cafetería' : 'Nueva cafetería'}
             </p>
             <h2
               id="coffee-shop-modal-title"
               className="mt-1 font-display text-xl font-black uppercase leading-none tracking-tight text-espresso-ink"
             >
-              Nueva cafetería
+              {isEdit ? 'Editar cafetería' : 'Nueva cafetería'}
             </h2>
           </div>
           <button
@@ -436,7 +467,13 @@ export const CoffeeShopFormModal: React.FC<CoffeeShopFormModalProps> = ({
                   : 'hover:bg-gold-light active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
               }`}
             >
-              {submitting ? 'Creando…' : 'Crear cafetería'}
+              {submitting
+                ? isEdit
+                  ? 'Guardando…'
+                  : 'Creando…'
+                : isEdit
+                  ? 'Guardar cambios'
+                  : 'Crear cafetería'}
             </button>
           </div>
         </form>

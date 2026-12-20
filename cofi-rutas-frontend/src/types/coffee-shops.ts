@@ -83,6 +83,7 @@ export const coffeeShopRowSchema = z.object({
   latitude: decimalValueSchema,
   longitude: decimalValueSchema,
   staffCount: z.number(),
+  menuCount: z.number().optional(),
   createdAt: z.string(),
 });
 
@@ -114,11 +115,21 @@ export const coffeeShopDetailSchema = coffeeShopRowSchema.extend({
 
 export type CoffeeShopDetail = z.infer<typeof coffeeShopDetailSchema>;
 
+export const coffeeShopCountsSchema = z.object({
+  total: z.number(),
+  active: z.number(),
+  draft: z.number(),
+  suspended: z.number(),
+});
+
+export type CoffeeShopCounts = z.infer<typeof coffeeShopCountsSchema>;
+
 export const coffeeShopsListResponseSchema = z.object({
   data: z.array(coffeeShopRowSchema),
   total: z.number(),
   page: z.number(),
   limit: z.number(),
+  counts: coffeeShopCountsSchema,
 });
 
 export type CoffeeShopsListResponse = z.infer<

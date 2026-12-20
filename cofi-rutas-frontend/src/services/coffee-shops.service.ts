@@ -122,6 +122,10 @@ export function coffeeShopsErrorMessage(error: unknown): string {
 }
 
 export interface ICoffeeShopsService {
+  /**
+   * Listado paginado. La respuesta incluye `counts` (totales por estado sobre
+   * todo lo visible para el actor), que no se ve afectado por los filtros.
+   */
   listCoffeeShops(
     query?: CoffeeShopsListQuery,
   ): Promise<CoffeeShopsListResponse>;

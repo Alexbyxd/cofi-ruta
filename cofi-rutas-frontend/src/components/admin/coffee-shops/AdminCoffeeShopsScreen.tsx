@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Plus, X } from 'lucide-react';
+import { AlertTriangle, Coffee, Plus, X } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { resolvePanelAccess } from '../../../lib/panel/admin-access';
 import { fetchPanelAccess } from '../../../lib/panel/panel-access';
@@ -11,14 +11,18 @@ import {
   coffeeShopsService,
 } from '../../../services/coffee-shops.service';
 import type {
+  CoffeeShopCounts,
+  CoffeeShopDetail,
   CoffeeShopRow,
   CoffeeShopStatus,
   CoffeeShopsListQuery,
   CreateCoffeeShopPayload,
+  UpdateCoffeeShopPayload,
 } from '../../../types/coffee-shops';
-import { SuperadminSidebar } from '../layout/SuperadminSidebar';
-import { SuperadminHeader } from '../layout/SuperadminHeader';
+import { AdminTopBar } from '../layout/AdminTopBar';
+import { CoffeeShopDetailModal } from './CoffeeShopDetailModal';
 import { CoffeeShopSearchBox } from './CoffeeShopSearchBox';
+import { CoffeeShopStats } from './CoffeeShopStats';
 import { CoffeeShopStatusFilterChips } from './CoffeeShopStatusFilterChips';
 import { CoffeeShopsListTable } from './CoffeeShopsListTable';
 import { CoffeeShopsPagination } from './CoffeeShopsPagination';
@@ -36,9 +40,15 @@ const API_BASE = (
 
 const PAGE_LIMIT = 20;
 const SEARCH_DEBOUNCE_MS = 300;
+const ZERO_COUNTS: CoffeeShopCounts = {
+  total: 0,
+  active: 0,
+  draft: 0,
+  suspended: 0,
+};
 
 /**
- * Pantalla `/admin/coffee-shops` (S1, S4, S6, S7).
+ * Pantalla `/admin/coffee-shops` (S1-S6).
  *
  * Mismo gate que `app/admin/page.tsx`: `useAuth` para la sesión, `panel-access`
  * para resolver la pertenencia y `resolvePanelAccess` para decidir. Sin sesión
@@ -47,11 +57,9 @@ const SEARCH_DEBOUNCE_MS = 300;
  * pertenencia.
  */
 export function AdminCoffeeShopsScreen() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [merchantRole, setMerchantRole] = useState<string | null>(null);
   const [accessResolved, setAccessResolved] = useState(false);
 
@@ -68,6 +76,7 @@ export function AdminCoffeeShopsScreen() {
 
   const [coffeeShops, setCoffeeShops] = useState<CoffeeShopRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<CoffeeShopCounts | null>(null);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -76,6 +85,15 @@ export function AdminCoffeeShopsScreen() {
   const [suspendTarget, setSuspendTarget] = useState<CoffeeShopRow | null>(
     null,
   );
+
+  const [selectedShop, setSelectedShop] = useState<CoffeeShopRow | null>(null);
+  const [shopDetail, setShopDetail] = useState<CoffeeShopDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const detailRequestRef = useRef(0);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<CoffeeShopDetail | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -138,6 +156,7 @@ export function AdminCoffeeShopsScreen() {
         if (cancelled) return;
         setCoffeeShops(response.data);
         setTotal(response.total);
+        setCounts(response.counts);
       } catch (error) {
         if (cancelled) return;
         setCoffeeShops([]);
@@ -180,8 +199,8 @@ export function AdminCoffeeShopsScreen() {
 
   const userName = user.fullName || user.name || 'Operador';
   const userEmail = user.email || '';
-  const avatarUrl = user.avatarUrl ?? user.image ?? undefined;
   const hasFilters = debouncedSearch.trim() !== '' || statusFilter !== null;
+  const displayCounts = counts ?? ZERO_COUNTS;
 
   const reloadList = () => {
     setListError(null);
@@ -198,8 +217,78 @@ export function AdminCoffeeShopsScreen() {
     setCreateOpen(false);
   };
 
+  const loadDetail = async (shopId: string) => {
+    const requestId = detailRequestRef.current + 1;
+    detailRequestRef.current = requestId;
+    setShopDetail(null);
+    setDetailError(null);
+    setDetailLoading(true);
+
+    try {
+      const detail = await coffeeShopsService.getCoffeeShop(shopId);
+      if (detailRequestRef.current !== requestId) return;
+      setShopDetail(detail);
+    } catch (error) {
+      if (detailRequestRef.current !== requestId) return;
+      setShopDetail(null);
+      setDetailError(coffeeShopsErrorMessage(error));
+    } finally {
+      if (detailRequestRef.current === requestId) setDetailLoading(false);
+    }
+  };
+
   const openFicha = (shop: CoffeeShopRow) => {
-    router.push(`/admin/coffee-shops/${shop.id}`);
+    setSelectedShop(shop);
+    void loadDetail(shop.id);
+  };
+
+  const closeFicha = () => {
+    detailRequestRef.current += 1;
+    setSelectedShop(null);
+    setShopDetail(null);
+    setDetailError(null);
+    setDetailLoading(false);
+  };
+
+  const openEditFromDetail = async () => {
+    if (!selectedShop) return;
+    let detail = shopDetail;
+    if (!detail) {
+      setDetailLoading(true);
+      setDetailError(null);
+      try {
+        detail = await coffeeShopsService.getCoffeeShop(selectedShop.id);
+        setShopDetail(detail);
+      } catch (error) {
+        setDetailError(coffeeShopsErrorMessage(error));
+        return;
+      } finally {
+        setDetailLoading(false);
+      }
+    }
+    detailRequestRef.current += 1;
+    setSelectedShop(null);
+    setShopDetail(null);
+    setDetailError(null);
+    setDetailLoading(false);
+    setEditTarget(detail);
+    setEditOpen(true);
+  };
+
+  const closeEditModal = () => {
+    setEditOpen(false);
+    setEditTarget(null);
+  };
+
+  const openSuspendFromDetail = () => {
+    if (!selectedShop) return;
+    const target = selectedShop;
+    detailRequestRef.current += 1;
+    setSelectedShop(null);
+    setShopDetail(null);
+    setDetailError(null);
+    setDetailLoading(false);
+    setSuspendTarget(target);
   };
 
   const handleStatusChange = (nextStatus: CoffeeShopStatus | null) => {
@@ -234,6 +323,14 @@ export function AdminCoffeeShopsScreen() {
     setReloadKey((value) => value + 1);
   };
 
+  const handleUpdate = async (payload: UpdateCoffeeShopPayload) => {
+    if (!editTarget) return;
+    await coffeeShopsService.updateCoffeeShop(editTarget.id, payload);
+    setListError(null);
+    setListLoading(true);
+    setReloadKey((value) => value + 1);
+  };
+
   const confirmSuspend = async () => {
     if (!suspendTarget) return;
     // El error (por ejemplo `403 STATUS_REQUIRES_SUPERADMIN`) se propaga al
@@ -246,141 +343,138 @@ export function AdminCoffeeShopsScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-cream-bg flex">
+    <div className="min-h-screen bg-cream-bg">
       <style jsx global>{COFFEE_SHOPS_STYLES}</style>
 
-      <div className="hidden lg:block">
-        <SuperadminSidebar
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
-        />
-      </div>
-
-      <div className="lg:hidden">
-        <SuperadminSidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
-      </div>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <SuperadminHeader
+      <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 sm:px-6 lg:px-8">
+        <AdminTopBar
           user={{
             name: userName,
             email: userEmail,
-            avatarUrl,
             role: access.role,
           }}
-          sidebarCollapsed={sidebarCollapsed}
-          onMenuClick={() => setSidebarOpen(true)}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+          onSignOut={logout}
         />
+      </div>
 
-        <main
-          className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 flex flex-col gap-5"
-          style={{
-            backgroundImage:
-              'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
-            backgroundSize: '18px 18px',
-          }}
-        >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-display text-[11px] font-bold uppercase tracking-widest text-deep-mocha">
-                Oruro Operations HQ · Administración
-              </p>
-              <h1 className="mt-1 font-display text-2xl font-black uppercase leading-none text-espresso-ink sm:text-3xl">
-                Gestión de cafeterías
-              </h1>
-              <p className="mt-2 max-w-2xl font-[family-name:var(--font-dm-sans)] text-sm font-medium text-espresso-ink/70">
-                Altas, estado y ficha de cada cafetería. La baja es un cambio de
-                estado: no hay borrado físico.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-espresso-ink px-3 py-1.5 font-display text-[10px] font-bold uppercase tracking-widest text-cream-bg">
-                {access.role} · CONSOLA ACTIVA
-              </span>
-              {isSuperadmin && (
-                <button
-                  type="button"
-                  onClick={openCreateModal}
-                  className="flex items-center gap-2 rounded-lg brutal-border bg-crema-gold px-4 py-2.5 font-display text-xs font-bold uppercase text-espresso-ink shadow-brutal-sm brutal-btn"
-                >
-                  <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
-                  Nueva cafetería
-                </button>
-              )}
-            </div>
+      <main
+        className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-5"
+        style={{
+          backgroundImage:
+            'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
+          backgroundSize: '18px 18px',
+        }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="flex items-center gap-1.5 font-display text-[10px] font-bold uppercase tracking-[0.06em] text-deep-mocha">
+              <Coffee size={11} strokeWidth={2.5} aria-hidden="true" />
+              Operación · {displayCounts.total} registros
+            </p>
+            <h1 className="mt-1 flex items-center gap-2.5 font-display text-[34px] font-black uppercase leading-none text-espresso-ink">
+              <Coffee size={28} strokeWidth={2.5} aria-hidden="true" />
+              Cafeterías
+            </h1>
           </div>
+          {isSuperadmin && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 rounded-lg brutal-border bg-crema-gold px-4 py-2.5 font-display text-xs font-bold uppercase text-espresso-ink shadow-brutal transition-all hover:bg-gold-light active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-crema-gold"
+            >
+              <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
+              Nueva cafetería
+            </button>
+          )}
+        </div>
 
-          <section className="flex flex-col gap-4 rounded-lg brutal-border bg-white p-4 shadow-brutal sm:p-5">
+        <CoffeeShopStats counts={displayCounts} />
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="w-full sm:max-w-[360px] sm:flex-1">
             <CoffeeShopSearchBox
               value={searchInput}
               onChange={setSearchInput}
             />
-            <CoffeeShopStatusFilterChips
-              status={statusFilter}
-              onStatusChange={handleStatusChange}
-            />
-          </section>
-
-          {listError && !listLoading && coffeeShops.length > 0 && (
-            <div
-              role="alert"
-              className="flex items-start justify-between gap-3 rounded-lg brutal-border bg-[#FFDAD6] p-3 shadow-brutal-sm"
-            >
-              <div className="flex items-start gap-2">
-                <AlertTriangle
-                  size={18}
-                  strokeWidth={2.5}
-                  className="mt-0.5 shrink-0 text-[#93000A]"
-                  aria-hidden="true"
-                />
-                <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-[#93000A]">
-                  {listError}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setListError(null)}
-                aria-label="Cerrar error"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-espresso-ink bg-white text-espresso-ink"
-              >
-                <X size={14} strokeWidth={2.5} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          <CoffeeShopsListTable
-            coffeeShops={coffeeShops}
-            isLoading={listLoading}
-            error={listLoading ? null : listError}
-            onRetry={reloadList}
-            onCreate={isSuperadmin ? openCreateModal : undefined}
-            onOpen={openFicha}
-            onSuspend={isSuperadmin ? setSuspendTarget : undefined}
-            canSuspend={isSuperadmin}
-            emptyActionLabel={hasFilters ? 'Limpiar filtros' : 'Nueva cafetería'}
-            onEmptyAction={
-              hasFilters
-                ? clearFilters
-                : isSuperadmin
-                  ? openCreateModal
-                  : undefined
-            }
+          </div>
+          <CoffeeShopStatusFilterChips
+            status={statusFilter}
+            onStatusChange={handleStatusChange}
           />
+        </div>
 
-          {!listLoading && !listError && total > 0 && (
-            <CoffeeShopsPagination
-              page={page}
-              limit={PAGE_LIMIT}
-              total={total}
-              onPageChange={handlePageChange}
-            />
-          )}
-        </main>
-      </div>
+        {listError && !listLoading && coffeeShops.length > 0 && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-lg brutal-border bg-[#FFDAD6] p-3 shadow-brutal-sm"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                size={18}
+                strokeWidth={2.5}
+                className="mt-0.5 shrink-0 text-[#93000A]"
+                aria-hidden="true"
+              />
+              <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-[#93000A]">
+                {listError}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setListError(null)}
+              aria-label="Cerrar error"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-espresso-ink bg-white text-espresso-ink"
+            >
+              <X size={14} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <CoffeeShopsListTable
+          coffeeShops={coffeeShops}
+          isLoading={listLoading}
+          error={listLoading ? null : listError}
+          onRetry={reloadList}
+          onCreate={isSuperadmin ? openCreateModal : undefined}
+          onOpen={openFicha}
+          onSuspend={isSuperadmin ? setSuspendTarget : undefined}
+          canSuspend={isSuperadmin}
+          emptyActionLabel={hasFilters ? 'Limpiar filtros' : 'Nueva cafetería'}
+          onEmptyAction={
+            hasFilters
+              ? clearFilters
+              : isSuperadmin
+                ? openCreateModal
+                : undefined
+          }
+        />
+
+        {!listLoading && !listError && total > 0 && (
+          <CoffeeShopsPagination
+            page={page}
+            limit={PAGE_LIMIT}
+            total={total}
+            onPageChange={handlePageChange}
+          />
+        )}
+      </main>
+
+      <CoffeeShopDetailModal
+        isOpen={selectedShop !== null}
+        coffeeShop={selectedShop}
+        detail={shopDetail}
+        isLoading={detailLoading}
+        error={detailError}
+        onRetry={() => {
+          if (selectedShop) void loadDetail(selectedShop.id);
+        }}
+        canSuspend={isSuperadmin}
+        onClose={closeFicha}
+        onEdit={() => {
+          void openEditFromDetail();
+        }}
+        onSuspend={openSuspendFromDetail}
+      />
 
       {isSuperadmin && createOpen && (
         <CoffeeShopFormModal
@@ -388,6 +482,16 @@ export function AdminCoffeeShopsScreen() {
           isOpen={createOpen}
           onClose={closeCreateModal}
           onCreate={handleCreate}
+        />
+      )}
+
+      {editOpen && editTarget && (
+        <CoffeeShopFormModal
+          key={`edit-${editTarget.id}`}
+          isOpen={editOpen}
+          coffeeShop={editTarget}
+          onClose={closeEditModal}
+          onUpdate={handleUpdate}
         />
       )}
 

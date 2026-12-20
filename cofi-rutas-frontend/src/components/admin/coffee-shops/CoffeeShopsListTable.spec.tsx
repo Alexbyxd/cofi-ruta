@@ -15,6 +15,7 @@ const ACTIVE_SHOP = {
   latitude: '-17.966667',
   longitude: '-67.116667',
   staffCount: 3,
+  menuCount: 18,
   createdAt: '2026-01-15T12:30:00.000Z',
 };
 
@@ -58,17 +59,26 @@ describe('CoffeeShopsListTable', () => {
     const html = render();
 
     expect(html).toContain('Café Central');
-    expect(html).toContain('cafe-central');
-    expect(html).toContain('Calle Bolívar 123');
+    expect(html).toContain('/cafe-central');
     expect(html).toContain('Centro');
     expect(html).toContain('Activa');
     expect(html).toContain('Café Norte');
     expect(html).toContain('Suspendida');
     expect(html).toContain('Abrir ficha de Café Central');
     expect(html).toContain('Suspender Café Central');
+    expect(html).toContain('18');
+    expect(html).toContain('Barrio');
+    expect(html).toContain('Menú');
     expect(html).toContain('brutal-border');
     expect(html).toContain('sm:hidden');
     expect(html.match(/Café Central/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
+  it('marks each row as clickable and keyboard reachable', () => {
+    const html = render();
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('cursor-pointer');
+    expect(html).toContain('Ver ficha de Café Central');
   });
 
   it('shows the staff count per coffee shop', () => {
