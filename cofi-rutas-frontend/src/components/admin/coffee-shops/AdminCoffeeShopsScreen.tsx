@@ -317,12 +317,15 @@ export function AdminCoffeeShopsScreen() {
     setPage(nextPage);
   };
 
-  const handleCreate = async (payload: CreateCoffeeShopPayload) => {
-    await coffeeShopsService.createCoffeeShop(payload);
+  const handleCreate = async (
+    payload: CreateCoffeeShopPayload,
+  ): Promise<CoffeeShopDetail> => {
+    const created = await coffeeShopsService.createCoffeeShop(payload);
     setListError(null);
     setListLoading(true);
     setPage(1);
     setReloadKey((value) => value + 1);
+    return created;
   };
 
   const handleUpdate = async (payload: UpdateCoffeeShopPayload) => {
@@ -484,6 +487,8 @@ export function AdminCoffeeShopsScreen() {
           isOpen={createOpen}
           onClose={closeCreateModal}
           onCreate={handleCreate}
+          onCreated={reloadList}
+          canManageStatus={isSuperadmin}
         />
       )}
 
@@ -494,6 +499,7 @@ export function AdminCoffeeShopsScreen() {
           coffeeShop={editTarget}
           onClose={closeEditModal}
           onUpdate={handleUpdate}
+          canManageStatus={isSuperadmin}
         />
       )}
 

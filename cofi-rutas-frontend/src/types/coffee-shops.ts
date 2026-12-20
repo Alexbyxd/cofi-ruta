@@ -79,6 +79,7 @@ export const coffeeShopRowSchema = z.object({
   slug: z.string(),
   address: z.string(),
   neighborhood: z.string().nullable().optional(),
+  coverUrl: z.string().nullable().optional(),
   status: coffeeShopStatusSchema,
   latitude: decimalValueSchema,
   longitude: decimalValueSchema,
@@ -156,6 +157,18 @@ export type CategoriesListResponse = z.infer<
 
 const optionalText = z.string().trim().optional();
 
+const optionalUrl = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim() : value),
+  z
+    .string()
+    .max(500, 'La URL de portada no puede superar los 500 caracteres')
+    .refine(
+      (value) => value === '' || z.url().safeParse(value).success,
+      'Ingresá una URL de portada válida',
+    )
+    .optional(),
+);
+
 const slugSchema = z
   .string()
   .trim()
@@ -186,6 +199,7 @@ export const createCoffeeShopPayloadSchema = z.object({
   phone: optionalText,
   whatsapp: optionalText,
   instagram: optionalText,
+  coverUrl: optionalUrl,
   status: coffeeShopStatusSchema.optional(),
 });
 
@@ -208,6 +222,7 @@ export const updateCoffeeShopPayloadSchema = z.object({
   phone: optionalText,
   whatsapp: optionalText,
   instagram: optionalText,
+  coverUrl: optionalUrl,
   status: coffeeShopStatusSchema.optional(),
 });
 
