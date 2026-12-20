@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CofiRutas · Cafeterías (dirección analytics-overview)</title>
+<style>
+  :root {
+    --ink: #1A0F0A; --cream: #FAF4EC; --gold: #E59840; --gold-light: #FFB86D; --yellow: #FACC15;
+    --mocha: #4A2E1B; --terracotta: #DE7C5A; --terracotta-light: #FFDBCF; --leaf: #6B8E4E;
+    --surface: #FFF8F0; --card: #FFFFFF; --surface-container: #F3EDE5; --frappe: #D8B18A;
+    --on-surface-variant: #524437; --error: #BA1A1A; --error-container: #FFDAD6;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background-color: var(--cream); background-image: radial-gradient(var(--ink) 0.85px, transparent 0.85px); background-size: 18px 18px; color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45; }
+  .shell { width: 1440px; margin: 0 auto; padding: 22px 26px 40px; }
+  .eyebrow { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0; }
+  h1, h2, h3 { font-family: var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); }
+  svg { display: block; }
+
+  /* top bar (misma construcción de 01) */
+  .topbar { display: flex; align-items: center; gap: 16px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 14px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 9px; flex: none; }
+  .mark { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; background: var(--gold); box-shadow: 2px 2px 0 0 var(--ink); }
+  .brand strong { font-family: var(--display); font-weight: 900; font-size: 17px; text-transform: uppercase; }
+  .brand .tag { font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border: 2px solid var(--ink); border-radius: 9999px; padding: 2px 7px; background: var(--leaf); color: #fff; box-shadow: 2px 2px 0 0 var(--ink); }
+  .pills { display: flex; align-items: center; gap: 6px; margin-left: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; text-decoration: none; color: var(--ink); padding: 8px 13px; border: 2px solid transparent; border-radius: 9999px; }
+  .pill:hover { background: var(--surface); border-color: var(--ink); }
+  .pill:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .pill[aria-current="page"] { background: var(--gold); border: 2px solid var(--ink); box-shadow: 2px 2px 0 0 var(--ink); }
+  .top-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .searchbox { display: flex; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 9999px; padding: 7px 14px; background: var(--surface); box-shadow: 2px 2px 0 0 var(--ink); min-width: 260px; }
+  .searchbox input { border: 0; background: transparent; font-family: var(--body); font-size: 12.5px; flex: 1; outline: none; }
+  .searchbox kbd { font-family: var(--display); font-size: 9px; font-weight: 700; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 5px; background: var(--card); }
+  .icon-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: none; border: 2px solid var(--ink); border-radius: 9999px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); cursor: pointer; }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .icon-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .avatar { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 3px solid var(--ink); border-radius: 9999px; background: var(--terracotta-light); font-family: var(--display); font-weight: 900; font-size: 12px; box-shadow: 2px 2px 0 0 var(--ink); }
+
+  /* page head */
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .page-head h1 { font-size: 34px; font-weight: 900; line-height: 1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 9px 13px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); text-decoration: none; transition: transform .1s ease, box-shadow .1s ease; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn-primary { background: var(--gold); }
+  .btn-accent { background: var(--terracotta); color: #fff; }
+
+  /* stat cards (misma construcción de 01) */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .stat { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+  .stat-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); }
+  .stat-value { font-family: var(--display); font-weight: 900; font-size: 26px; line-height: 1; }
+  .stat-label { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 3px 0 0; }
+  .stat-meta { margin: 5px 0 0; font-size: 11px; color: var(--on-surface-variant); }
+  .stat-bar { display: flex; gap: 2px; height: 8px; margin-top: 7px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); }
+  .stat-bar span { display: block; height: 100%; }
+  .tone-gold { background: var(--gold); }
+  .tone-leaf { background: var(--leaf); color: #fff; }
+  .tone-terra { background: var(--terracotta); color: #fff; }
+  .tone-frappe { background: var(--frappe); }
+
+  /* controls */
+  .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .control-search { display: flex; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 12px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); flex: 1; max-width: 360px; }
+  .control-search input { border: 0; background: transparent; font-family: var(--body); font-size: 13px; flex: 1; outline: none; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 9999px; padding: 4px 11px; font-family: var(--display); font-size: 11px; font-weight: 700; text-transform: uppercase; box-shadow: 2px 2px 0 0 var(--ink); background: var(--card); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--gold); }
+  .chip-accent { background: var(--leaf); color: #fff; }
+  .chip-off { background: var(--surface-container); color: var(--on-surface-variant); box-shadow: none; }
+  .chip-gold { background: var(--gold); }
+
+  /* tabla */
+  .tablecard { padding: 0; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: var(--gold); font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 10px 14px; border-bottom: 3px solid var(--ink); }
+  thead .th-in { display: inline-flex; align-items: center; gap: 6px; }
+  tbody td { padding: 10px 14px; border-bottom: 2px solid var(--ink); font-size: 12.5px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .cell-main { display: flex; align-items: center; gap: 10px; }
+  .tile { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); background: var(--gold); }
+  .cell-strong { font-weight: 700; font-size: 13px; }
+  .cell-sub { font-size: 10.5px; color: var(--on-surface-variant); }
+  .with-ico { display: inline-flex; align-items: center; gap: 5px; }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .row-actions .icon-btn { width: 28px; height: 28px; border-radius: 8px; }
+  .muted { color: var(--on-surface-variant); }
+
+  /* paginación */
+  .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .pager .count { font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .pager .nav { display: flex; gap: 8px; }
+
+  /* modal de detalle */
+  .scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 40%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .scrim[data-open="true"] { display: flex; }
+  .modal { width: min(640px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 8px 8px 0 0 var(--ink); padding: 20px; }
+  .modal-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .modal h2 { font-size: 22px; font-weight: 900; margin-top: 2px; line-height: 1.05; display: flex; align-items: center; gap: 8px; }
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-top: 16px; }
+  .info div { border-bottom: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); padding-bottom: 8px; }
+  .info dt { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0 0 2px; display: flex; align-items: center; gap: 5px; }
+  .info dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .info .wide { grid-column: 1 / -1; }
+  .modal-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); margin-top: 16px; padding-top: 14px; }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .icon-btn { transition: none; } .btn:active, .icon-btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand"><span class="mark" data-ico="coffee" aria-hidden="true"></span><strong>CofiRutas</strong><span class="tag">Panel</span></div>
+    <nav class="pills" aria-label="Secciones">
+      <a class="pill" href="#"><span data-ico="home" aria-hidden="true"></span>Resumen</a>
+      <a class="pill" href="#" aria-current="page"><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</a>
+      <a class="pill" href="#"><span data-ico="users" aria-hidden="true"></span>Usuarios</a>
+      <a class="pill" href="#"><span data-ico="star" aria-hidden="true"></span>Reseñas</a>
+      <a class="pill" href="#"><span data-ico="list" aria-hidden="true"></span>Menú</a>
+    </nav>
+    <div class="top-actions">
+      <label class="searchbox"><span data-ico="search" aria-hidden="true"></span><input type="search" placeholder="Buscar cafetería o usuario" aria-label="Buscar cafetería o usuario"><kbd>⌘K</kbd></label>
+      <button class="icon-btn" type="button" aria-label="Notificaciones"><span data-ico="bell" aria-hidden="true"></span></button>
+      <span class="avatar" aria-label="Cuenta de Alex Baltazar">AB</span>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Operación · 22 registros</p>
+      <h1><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</h1>
+    </div>
+    <button class="btn btn-primary" type="button"><span data-ico="plus" aria-hidden="true"></span>Nueva cafetería</button>
+  </div>
+
+  <section class="stats" aria-label="Estadísticas de cafeterías">
+    <div class="stat card">
+      <span class="stat-icon tone-gold" data-ico="coffee" aria-hidden="true"></span>
+      <div>
+        <p class="stat-value">22</p>
+        <p class="stat-label">Cafeterías</p>
+        <p class="stat-meta">18 activas · 2 en borrador · 2 suspendidas</p>
+        <div class="stat-bar" role="img" aria-label="18 activas, 2 en borrador, 2 suspendidas"><span style="width:81.8%;background:var(--leaf)"></span><span style="width:9.1%;background:var(--gold)"></span><span style="width:9.1%;background:var(--ink)"></span></div>
+      </div>
+    </div>
+    <div class="stat card">
+      <span class="stat-icon tone-leaf" data-ico="check" aria-hidden="true"></span>
+      <div>
+        <p class="stat-value">18</p>
+        <p class="stat-label">Activas</p>
+        <p class="stat-meta">82 % del total · abiertas al público</p>
+        <div class="stat-bar" role="img" aria-label="82 % activas"><span style="width:82%;background:var(--leaf)"></span></div>
+      </div>
+    </div>
+    <div class="stat card">
+      <span class="stat-icon tone-terra" data-ico="badge" aria-hidden="true"></span>
+      <div>
+        <p class="stat-value">4</p>
+        <p class="stat-label">Membresías de staff</p>
+        <p class="stat-meta">en 1 cafetería · owner, manager, staff</p>
+        <div class="stat-bar" role="img" aria-label="4 membresías"><span style="width:25%;background:var(--terracotta)"></span><span style="width:25%;background:var(--gold)"></span><span style="width:25%;background:var(--frappe)"></span><span style="width:25%;background:var(--ink)"></span></div>
+      </div>
+    </div>
+    <div class="stat card">
+      <span class="stat-icon tone-frappe" data-ico="list" aria-hidden="true"></span>
+      <div>
+        <p class="stat-value">154</p>
+        <p class="stat-label">Ítems de menú</p>
+        <p class="stat-meta">7 por cafetería · 2 categorías</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <label class="control-search"><span data-ico="search" aria-hidden="true"></span><input type="search" placeholder="Buscar por nombre, slug o dirección" aria-label="Buscar cafeterías"></label>
+    <span class="chip" aria-pressed="true">Todas</span>
+    <span class="chip" aria-pressed="false"><span data-ico="check" aria-hidden="true"></span>Activas</span>
+    <span class="chip" aria-pressed="false"><span data-ico="edit" aria-hidden="true"></span>Borrador</span>
+    <span class="chip" aria-pressed="false"><span data-ico="ban" aria-hidden="true"></span>Suspendidas</span>
+  </div>
+
+  <div class="tablecard card">
+    <table>
+      <thead><tr>
+        <th><span class="th-in"><span data-ico="coffee" aria-hidden="true"></span>Cafetería</span></th>
+        <th><span class="th-in"><span data-ico="pin" aria-hidden="true"></span>Barrio</span></th>
+        <th><span class="th-in"><span data-ico="check" aria-hidden="true"></span>Estado</span></th>
+        <th><span class="th-in"><span data-ico="badge" aria-hidden="true"></span>Staff</span></th>
+        <th><span class="th-in"><span data-ico="list" aria-hidden="true"></span>Menú</span></th>
+        <th style="text-align:right">Acciones</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    <span class="count">1–20 de 22</span>
+    <div class="nav">
+      <button class="icon-btn" type="button" aria-label="Página anterior" disabled><span data-ico="chevron-left" aria-hidden="true"></span></button>
+      <button class="icon-btn" type="button" aria-label="Página siguiente"><span data-ico="chevron-right" aria-hidden="true"></span></button>
+    </div>
+  </div>
+
+</div>
+
+<div class="scrim" id="scrim" data-open="false" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-head">
+      <div><p class="eyebrow">Ficha de la cafetería</p><h2 id="detail-title">—</h2></div>
+      <button class="icon-btn" type="button" aria-label="Cerrar" style="border-radius:8px" onclick="closeAll()"><span data-ico="x" aria-hidden="true"></span></button>
+    </div>
+    <dl class="info" id="detail-info"></dl>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="closeAll()">Cerrar</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-accent" type="button"><span data-ico="ban" aria-hidden="true"></span>Suspender</button>
+        <button class="btn btn-primary" type="button"><span data-ico="pencil" aria-hidden="true"></span>Editar</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const ICONS = {
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    star: '<path d="M12 2l3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21l1.2-6.9-5-4.9 7-1z"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    check: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    badge: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    x: '<path d="M18 6L6 18M6 6l12 12"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    "chevron-left": '<path d="M15 18l-6-6 6-6"/>',
+    "chevron-right": '<path d="M9 18l6-6-6-6"/>'
+  };
+  const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  document.querySelectorAll("[data-ico]").forEach((el) => { el.innerHTML = svg(el.dataset.ico); });
+
+  const SHOPS = [
+    ["Perfecto Coffee Lounge", "perfecto-coffee-lounge", "Centro", "ACTIVE", 3, 18, "Av. 6 de Agosto 1234", "-17.966500", "-67.114600", "2 525 1234"],
+    ["Sweet Toffee", "sweet-toffee", "Centro", "ACTIVE", 0, 12, "Calle Bolívar 456", "-17.967100", "-67.115200", "2 525 2201"],
+    ["Coffee Break Oruro", "coffee-break-oruro", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 780", "-17.965800", "-67.114100", ""],
+    ["Café Alexander's Oruro", "cafe-alexanders-oruro", "Centro", "ACTIVE", 0, 14, "Calle Junín 910", "-17.966200", "-67.113800", "2 525 7788"],
+    ["Katurra Coffee", "katurra-coffee", "Centro", "ACTIVE", 0, 8, "Calle Iquique 220", "-17.967000", "-67.116000", ""],
+    ["Kusillo Café Lúdico", "kusillo-cafe-ludico", "Centro", "DRAFT", 0, 6, "Calle Sucre 1450", "-17.968400", "-67.112900", "2 525 3311"],
+    ["Café Roma", "cafe-roma", "Centro", "ACTIVE", 0, 11, "Calle Bolívar 1020", "-17.966900", "-67.113500", ""],
+    ["Estrella Pascualita", "estrella-pascualita", "Centro", "ACTIVE", 0, 7, "Calle Ayacucho 300", "-17.968100", "-67.115700", ""],
+    ["Asesino Cereal", "asesino-cereal", "Centro", "ACTIVE", 0, 10, "Potosí N.º 5536", "-17.966500", "-67.118000", ""],
+    ["Picasso Café Restaurante", "picasso-cafe-restaurante", "Centro", "SUSPENDED", 0, 15, "Calle Brasil 340", "-17.969000", "-67.112000", ""],
+    ["Altura Espresso Bar", "altura-espresso-bar", "Muyurina", "ACTIVE", 0, 9, "Av. Muyurina 1200", "-17.958900", "-67.109400", ""],
+    ["Norte Coffee House", "norte-coffee-house", "Zona Norte", "ACTIVE", 0, 8, "Av. Dehene 2300", "-17.952300", "-67.110200", ""],
+    ["Socavón Café", "socavon-cafe", "Centro", "ACTIVE", 0, 10, "Calle 6 de Octubre 1500", "-17.964700", "-67.116500", ""],
+    ["Vinto Brew Café", "vinto-brew-cafe", "Vinto", "ACTIVE", 0, 6, "Av. Principal s/n", "-17.959200", "-67.108800", ""],
+    ["Plaza Grill & Café", "plaza-grill-cafe", "Centro", "ACTIVE", 0, 12, "Plaza 10 de Febrero", "-17.967400", "-67.114900", ""],
+    ["Illimani Coffee Roasters", "illimani-coffee-roasters", "Centro", "ACTIVE", 0, 11, "Calle Murillo 650", "-17.966800", "-67.115100", ""],
+    ["San Miguel Café", "san-miguel-cafe", "San Miguel", "DRAFT", 0, 4, "Av. San Miguel 900", "-17.960100", "-67.117300", ""],
+    ["Tika Café", "tika-cafe", "Centro", "ACTIVE", 0, 7, "Calle Junín 400", "-17.967600", "-67.114600", ""],
+    ["Wayna Coffee Bar", "wayna-coffee-bar", "Muyurina", "ACTIVE", 0, 6, "Av. Muyurina 450", "-17.958400", "-67.109900", ""],
+    ["Café del Pagador", "cafe-del-pagador", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 100", "-17.966100", "-67.113300", ""]
+  ];
+  const stateLabel = { ACTIVE: "Activa", DRAFT: "Borrador", SUSPENDED: "Suspendida" };
+  const stateChip = { ACTIVE: "chip chip-accent", DRAFT: "chip chip-gold", SUSPENDED: "chip chip-off" };
+  const stateIcon = { ACTIVE: "check", DRAFT: "edit", SUSPENDED: "ban" };
+
+  document.getElementById("rows").innerHTML = SHOPS.map((s, i) => `
+    <tr tabindex="0" role="button" data-i="${i}" aria-label="Ver ficha de ${s[0]}">
+      <td><div class="cell-main"><span class="tile">${svg("coffee")}</span><span><span class="cell-strong">${s[0]}</span><br><span class="cell-sub">/${s[1]}</span></span></div></td>
+      <td><span class="with-ico">${svg("pin")}${s[2]}</span></td>
+      <td><span class="${stateChip[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span></td>
+      <td><span class="with-ico">${svg("badge")}${s[4]}</span></td>
+      <td><span class="with-ico">${svg("list")}${s[5]}</span></td>
+      <td><div class="row-actions"><button class="icon-btn" type="button" title="Ver ficha" aria-label="Ver ficha de ${s[0]}">${svg("eye")}</button><button class="icon-btn" type="button" title="Editar" aria-label="Editar ${s[0]}">${svg("pencil")}</button></div></td>
+    </tr>`).join("");
+
+  function openDetail(i) {
+    const s = SHOPS[i];
+    document.getElementById("detail-title").innerHTML = `${svg("coffee")}${s[0]}`;
+    document.getElementById("detail-info").innerHTML = `
+      <div class="wide"><dt>${svg("list")}Slug</dt><dd>/${s[1]}</dd></div>
+      <div><dt>${svg("check")}Estado</dt><dd><span class="${stateChip[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span></dd></div>
+      <div><dt>${svg("pin")}Barrio</dt><dd>${s[2]}</dd></div>
+      <div class="wide"><dt>${svg("pin")}Dirección</dt><dd>${s[6]}</dd></div>
+      <div><dt>${svg("phone")}Teléfono</dt><dd>${s[9] || "—"}</dd></div>
+      <div><dt>${svg("badge")}Staff</dt><dd>${s[4]} ${s[4] === 1 ? "persona" : "personas"}</dd></div>
+      <div><dt>${svg("pin")}Latitud</dt><dd>${s[7]}</dd></div>
+      <div><dt>${svg("pin")}Longitud</dt><dd>${s[8]}</dd></div>
+      <div><dt>${svg("list")}Ítems de menú</dt><dd>${s[5]}</dd></div>`;
+    document.getElementById("scrim").dataset.open = "true";
+  }
+  function closeAll() { document.getElementById("scrim").dataset.open = "false"; }
+
+  document.getElementById("rows").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr"); if (tr) openDetail(Number(tr.dataset.i));
+  });
+  document.getElementById("rows").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target.closest("tr"); if (tr) { e.preventDefault(); openDetail(Number(tr.dataset.i)); }
+  });
+  document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeAll(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+</script>
+</body>
+</html>
