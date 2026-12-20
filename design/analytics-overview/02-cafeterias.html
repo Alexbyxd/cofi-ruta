@@ -22,6 +22,24 @@
   .card { background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); }
   svg { display: block; }
 
+  /* tamaños de icono por contexto: sin estas reglas el SVG no tiene tamano */
+  .mark svg { width: 18px; height: 18px; }
+  .pill svg { width: 13px; height: 13px; }
+  .searchbox svg { width: 15px; height: 15px; flex: none; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .avatar svg { width: 15px; height: 15px; }
+  .btn svg { width: 13px; height: 13px; }
+  .stat-icon svg { width: 22px; height: 22px; }
+  .stat-meta svg { width: 11px; height: 11px; }
+  .eyebrow svg { width: 11px; height: 11px; }
+  .chip svg { width: 11px; height: 11px; }
+  thead .th-in svg { width: 13px; height: 13px; }
+  .tile svg { width: 16px; height: 16px; }
+  .with-ico svg { width: 13px; height: 13px; flex: none; }
+  .info dt svg { width: 12px; height: 12px; }
+  .modal h2 svg { width: 18px; height: 18px; }
+  .mi { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
   /* top bar (misma construcción de 01) */
   .topbar { display: flex; align-items: center; gap: 16px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 14px; margin-bottom: 16px; }
   .brand { display: flex; align-items: center; gap: 9px; flex: none; }
@@ -44,8 +62,7 @@
 
   /* page head */
   .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-  .page-head h1 { font-size: 34px; font-weight: 900; line-height: 1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 9px 13px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); text-decoration: none; transition: transform .1s ease, box-shadow .1s ease; }
+  .page-head h1 { font-size: 34px; font-weight: 900; line-height: 1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 9px 13px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); text-decoration: none; transition: transform .1s ease, box-shadow .1s ease; }
   .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
   .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .btn-primary { background: var(--gold); }
@@ -57,7 +74,7 @@
   .stat-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); }
   .stat-value { font-family: var(--display); font-weight: 900; font-size: 26px; line-height: 1; }
   .stat-label { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 3px 0 0; }
-  .stat-meta { margin: 5px 0 0; font-size: 11px; color: var(--on-surface-variant); }
+  .stat-meta { margin: 5px 0 0; font-size: 11px; color: var(--on-surface-variant); display: flex; flex-wrap: wrap; gap: 4px 9px; }
   .stat-bar { display: flex; gap: 2px; height: 8px; margin-top: 7px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); }
   .stat-bar span { display: block; height: 100%; }
   .tone-gold { background: var(--gold); }
@@ -136,7 +153,7 @@
 
   <div class="page-head">
     <div>
-      <p class="eyebrow">Operación · 22 registros</p>
+      <p class="eyebrow"><span data-ico="coffee" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:4px"></span>Operación · 22 registros</p>
       <h1><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</h1>
     </div>
     <button class="btn btn-primary" type="button"><span data-ico="plus" aria-hidden="true"></span>Nueva cafetería</button>
@@ -148,7 +165,7 @@
       <div>
         <p class="stat-value">22</p>
         <p class="stat-label">Cafeterías</p>
-        <p class="stat-meta">18 activas · 2 en borrador · 2 suspendidas</p>
+        <p class="stat-meta"><span class="mi"><span data-ico="check" aria-hidden="true"></span>18 activas</span><span class="mi"><span data-ico="edit" aria-hidden="true"></span>2 borrador</span><span class="mi"><span data-ico="ban" aria-hidden="true"></span>2 suspendidas</span></p>
         <div class="stat-bar" role="img" aria-label="18 activas, 2 en borrador, 2 suspendidas"><span style="width:81.8%;background:var(--leaf)"></span><span style="width:9.1%;background:var(--gold)"></span><span style="width:9.1%;background:var(--ink)"></span></div>
       </div>
     </div>
@@ -157,7 +174,7 @@
       <div>
         <p class="stat-value">18</p>
         <p class="stat-label">Activas</p>
-        <p class="stat-meta">82 % del total · abiertas al público</p>
+        <p class="stat-meta"><span class="mi"><span data-ico="arrow-up" aria-hidden="true"></span>82 % del total</span><span class="mi"><span data-ico="store" aria-hidden="true"></span>abiertas al público</span></p>
         <div class="stat-bar" role="img" aria-label="82 % activas"><span style="width:82%;background:var(--leaf)"></span></div>
       </div>
     </div>
@@ -166,7 +183,7 @@
       <div>
         <p class="stat-value">4</p>
         <p class="stat-label">Membresías de staff</p>
-        <p class="stat-meta">en 1 cafetería · owner, manager, staff</p>
+        <p class="stat-meta"><span class="mi"><span data-ico="store" aria-hidden="true"></span>en 1 cafetería</span><span class="mi"><span data-ico="shield" aria-hidden="true"></span>owner</span><span class="mi"><span data-ico="users" aria-hidden="true"></span>manager</span><span class="mi"><span data-ico="badge" aria-hidden="true"></span>staff</span></p>
         <div class="stat-bar" role="img" aria-label="4 membresías"><span style="width:25%;background:var(--terracotta)"></span><span style="width:25%;background:var(--gold)"></span><span style="width:25%;background:var(--frappe)"></span><span style="width:25%;background:var(--ink)"></span></div>
       </div>
     </div>
@@ -175,7 +192,7 @@
       <div>
         <p class="stat-value">154</p>
         <p class="stat-label">Ítems de menú</p>
-        <p class="stat-meta">7 por cafetería · 2 categorías</p>
+        <p class="stat-meta"><span class="mi"><span data-ico="coffee" aria-hidden="true"></span>7 por cafetería</span><span class="mi"><span data-ico="list" aria-hidden="true"></span>2 categorías</span></p>
       </div>
     </div>
   </section>
@@ -196,14 +213,14 @@
         <th><span class="th-in"><span data-ico="check" aria-hidden="true"></span>Estado</span></th>
         <th><span class="th-in"><span data-ico="badge" aria-hidden="true"></span>Staff</span></th>
         <th><span class="th-in"><span data-ico="list" aria-hidden="true"></span>Menú</span></th>
-        <th style="text-align:right">Acciones</th>
+        <th style="text-align:right"><span class="th-in"><span data-ico="edit" aria-hidden="true"></span>Acciones</span></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
 
   <div class="pager">
-    <span class="count">1–20 de 22</span>
+    <span class="count"><span class="mi"><span data-ico="list" aria-hidden="true"></span>1–20 de 22</span></span>
     <div class="nav">
       <button class="icon-btn" type="button" aria-label="Página anterior" disabled><span data-ico="chevron-left" aria-hidden="true"></span></button>
       <button class="icon-btn" type="button" aria-label="Página siguiente"><span data-ico="chevron-right" aria-hidden="true"></span></button>
@@ -220,7 +237,7 @@
     </div>
     <dl class="info" id="detail-info"></dl>
     <div class="modal-foot">
-      <button class="btn" type="button" onclick="closeAll()">Cerrar</button>
+      <button class="btn" type="button" onclick="closeAll()"><span data-ico="x" aria-hidden="true"></span>Cerrar</button>
       <div style="display:flex;gap:10px">
         <button class="btn btn-accent" type="button"><span data-ico="ban" aria-hidden="true"></span>Suspender</button>
         <button class="btn btn-primary" type="button"><span data-ico="pencil" aria-hidden="true"></span>Editar</button>
@@ -232,6 +249,9 @@
 <script>
   const ICONS = {
     coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    "arrow-up": '<path d="M12 19V5M5 12l7-7 7 7"/>',
     home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     star: '<path d="M12 2l3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21l1.2-6.9-5-4.9 7-1z"/>',

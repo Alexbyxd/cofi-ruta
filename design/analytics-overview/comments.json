@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "8h2xiphf",
+      "file": "02-cafeterias.html",
+      "selector": "body > div:nth-of-type(1) > section > div:nth-of-type(1)",
+      "excerpt": "22 CAFETERÍAS 18 activas · 2 en borrador · 2 suspendidas",
+      "comment": "quiero que tenga mas iconos de referncai en t¿esta y todas las cards",
+      "createdAt": "2026-12-20T02:12:46.530Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T02:13:36.835Z",
+      "resolvedAt": "2026-12-20T02:14:54.511Z",
+      "resolution": "02: faltaban las reglas CSS que dimensionan cada SVG (por eso no se veían los iconos en filas y chips); agregué 16 reglas por contexto y sumé iconos en el desglose de las 4 stat cards (check/edit/ban, arrow-up/store, shield/users/badge, coffee/list), en el eyebrow, en la cabecera Acciones, en la paginación y en el botón Cerrar del modal."
+    },
+    {
+      "id": "c6iozd4x",
+      "file": "02-cafeterias.html",
+      "selector": "#rows > tr:nth-of-type(9) > td:nth-of-type(2)",
+      "excerpt": "Centro",
+      "comment": "aca falta iconos y en todos",
+      "createdAt": "2026-12-20T02:13:07.081Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T02:13:36.835Z",
+      "resolvedAt": "2026-12-20T02:14:54.511Z",
+      "resolution": "02: faltaban las reglas CSS que dimensionan cada SVG (por eso no se veían los iconos en filas y chips); agregué 16 reglas por contexto y sumé iconos en el desglose de las 4 stat cards (check/edit/ban, arrow-up/store, shield/users/badge, coffee/list), en el eyebrow, en la cabecera Acciones, en la paginación y en el botón Cerrar del modal."
+    },
+    {
+      "id": "nucz5ra1",
+      "file": "02-cafeterias.html",
+      "selector": "body",
+      "excerpt": "COFIRUTAS PANEL RESUMEN CAFETERÍAS USUARIOS RESEÑAS MENÚ ⌘K AB OPERACIÓN · 22 REGISTROS CAFETERÍAS NUEVA CAFETERÍA 22 CAFETERÍAS 18 activas · 2 en borrador · 2 suspendidas 18 ACTIVAS 82 % del total · abiertas al público 4 MEMBRESÍAS DE STAFF en 1 cafetería · owner, manager, staff 154 ÍTEMS DE MENÚ 7",
+      "comment": "quiero que pongas iconos a todp",
+      "createdAt": "2026-12-20T02:13:27.525Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T02:13:36.835Z",
+      "resolvedAt": "2026-12-20T02:14:54.511Z",
+      "resolution": "02: faltaban las reglas CSS que dimensionan cada SVG (por eso no se veían los iconos en filas y chips); agregué 16 reglas por contexto y sumé iconos en el desglose de las 4 stat cards (check/edit/ban, arrow-up/store, shield/users/badge, coffee/list), en el eyebrow, en la cabecera Acciones, en la paginación y en el botón Cerrar del modal."
+    }
+  ]
+}
