@@ -30,10 +30,11 @@ services:
     container_name: cofi_backend
     restart: unless-stopped
     # nest --watch + tsc; heap capped below the container ceiling so V8
-    # collects instead of getting OOM-killed.
-    mem_limit: 900m
+    # collects instead of getting OOM-killed. 1.2 GiB is the measured size
+    # that lets the watcher and a single-worker jest run side by side.
+    mem_limit: 1200m
     environment:
-      NODE_OPTIONS: --max-old-space-size=640
+      NODE_OPTIONS: --max-old-space-size=900
     # Regenerate the Prisma client on every boot so schema changes are never
     # shadowed by a stale client inside the persistent node_modules volume.
     command: sh -c "pnpm exec prisma generate && pnpm start:dev"
@@ -59,9 +60,9 @@ services:
     container_name: cofi_frontend
     restart: unless-stopped
     # next dev with Turbopack is the biggest consumer in the stack.
-    mem_limit: 1400m
+    mem_limit: 1600m
     environment:
-      NODE_OPTIONS: --max-old-space-size=1024
+      NODE_OPTIONS: --max-old-space-size=1280
     env_file:
       - .env
     ports:
