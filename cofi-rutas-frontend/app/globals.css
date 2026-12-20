@@ -31,6 +31,12 @@
   --color-terracotta: #DE7C5A;
   --color-terracotta-light: #FFDBCF;
   --color-leaf-green: #6B8E4E;
+
+  /* Fonts. next/font exposes both families as CSS variables on <html>; the
+     utilities only need to point at them. Without these tokens `font-display`
+     is a dead class, which is what the admin panel was suffering. */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-body: var(--font-dm-sans), "DM Sans", sans-serif;
 }
 
 :root {
