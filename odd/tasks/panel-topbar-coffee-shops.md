@@ -47,6 +47,15 @@ S6: fuera del artboard 02 no se rediseña el contenido de las otras pantallas: `
 barra superior). No se agrega búsqueda global ni campana a la barra si no tienen comportamiento
 real. Los modales de alta/edición y de suspensión ya existentes se mantienen.
 
+S7: "quiero que cubra todo el ancho posible". Las pantallas del panel pierden sus topes de ancho
+(`max-w-[1400px]`, `max-w-[1600px]`, `max-w-[1200px]`) y el `mx-auto`: la barra superior, las stat
+cards y las tablas ocupan todo el viewport, conservando solo el padding horizontal.
+
+S8: "Sobre los stats quiero que este todo completo puedes agregar endpoints". `counts` gana `staff`
+(filas de `MerchantStaff` de las cafeterías visibles) y `menuItems` (filas de `MenuItem` no
+archivadas), en la misma transacción y con el mismo scoping; `CoffeeShopStats` renderiza las cuatro
+cards: Cafeterías, Activas, Membresías de staff e Ítems de menú.
+
 ### Contrato de API
 
 | Método | Ruta | Respuesta |
@@ -102,3 +111,18 @@ alcance: "Sí: barra superior en todo el panel + pantalla de cafeterías".
   teléfono y menú.
 - El click en una fila abre la ficha en modal en lugar de navegar a `/admin/coffee-shops/[id]`; la
   ruta de detalle sigue funcionando con la barra superior.
+
+### L4 (verbatim, 2026-12-20)
+
+"quiero que cubra todo el ancho posible . Sobre los stats quiero que este todo completo puedes agregar endpoints"
+
+### L5 (evidencia de L4, 2026-12-20)
+
+- `counts` final: `{ total, active, draft, suspended, staff, menuItems }`, todo en la misma
+  transacción y sobre el conjunto visible del actor; los archivados no cuentan en `menuItems`.
+- En vivo con SUPERADMIN: `{ total: 22, active: 22, draft: 0, suspended: 0, staff: 4, menuItems: 154 }`;
+  con `?status=SUSPENDED` los seis números no cambian (total filtrado 0). OWNER ve los suyos:
+  `{ total: 1, active: 1, draft: 0, suspended: 0, staff: 4, menuItems: 7 }`.
+- `GET /admin/coffee-shops` y `/admin/users` responden 200 con la cookie del superadmin.
+- Backend: 86 unit + 19 DB verdes, lint 0 errores. Frontend: 116 tests en 19 archivos, `tsc` limpio,
+  lint 0 errores. Sin `max-w` de pantalla en `components/admin` ni `app/admin`.
