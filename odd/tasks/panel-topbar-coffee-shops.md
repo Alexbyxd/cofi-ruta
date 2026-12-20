@@ -56,6 +56,21 @@ S8: "Sobre los stats quiero que este todo completo puedes agregar endpoints". `c
 archivadas), en la misma transacción y con el mismo scoping; `CoffeeShopStats` renderiza las cuatro
 cards: Cafeterías, Activas, Membresías de staff e Ítems de menú.
 
+S9: "en nueva cafeteria no muestra toda la informacion que deberia guardar" — decisión del dueño:
+"Estado + portada + horarios y menú en el alta (wizard)". El alta de una cafetería pasa a un
+wizard de tres pasos:
+1. Datos base: los campos actuales más `status` (Borrador / Activa / Suspendida, solo
+   SUPERADMIN) y `coverUrl` (portada).
+2. Horarios: los 7 días (1 = lunes .. 7 = domingo) con `open`/`close` `HH:MM`; se puede saltear.
+3. Menú: ítems a agregar (categoría, nombre, precio, descripción), con alta y quita en la lista;
+   se puede saltear.
+Al confirmar, el wizard crea la cafetería (`POST`), guarda los horarios (`PUT .../opening-hours`) y
+crea cada ítem (`POST .../menu`). Si el `POST` inicial funciona y falla un paso posterior, recuerda
+el id creado y reintenta solo lo que falta, sin volver a crear la cafetería.
+
+S10: `coverUrl` existe en `CoffeeShop` pero el DTO del backend no lo acepta: se suma como texto
+opcional (`max 500`) a los esquemas de alta y edición y se devuelve en la fila y el detalle.
+
 ### Contrato de API
 
 | Método | Ruta | Respuesta |
@@ -126,3 +141,18 @@ alcance: "Sí: barra superior en todo el panel + pantalla de cafeterías".
 - `GET /admin/coffee-shops` y `/admin/users` responden 200 con la cookie del superadmin.
 - Backend: 86 unit + 19 DB verdes, lint 0 errores. Frontend: 116 tests en 19 archivos, `tsc` limpio,
   lint 0 errores. Sin `max-w` de pantalla en `components/admin` ni `app/admin`.
+
+### L6 (verbatim, 2026-12-20)
+
+"en nueva cafeteria no muestra toda la informacion que deberia guardar"
+
+### L7 (decisión del dueño)
+
+"Estado + portada + horarios y menú en el alta (wizard)"
+
+### L8 (evidencia del árbol, 2026-12-20)
+
+- `CoffeeShopFormModal` ya pide y envía `name, slug, description, address, neighborhood,
+  latitude, longitude, phone, whatsapp, instagram`; no renderiza `status` ni `coverUrl`.
+- El DTO del backend acepta `status` en alta y edición, pero no `coverUrl`.
+- Horarios, menú y staff se editan hoy solo en la ficha (`/admin/coffee-shops/[id]`).
