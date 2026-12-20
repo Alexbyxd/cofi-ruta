@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { AdminCoffeeShopsScreen } from '@/components/dashboard/AdminCoffeeShopsScreen';
+import { AdminCoffeeShopsScreen } from '@/components/admin/coffee-shops/AdminCoffeeShopsScreen';
 
 export const instant = false;
 

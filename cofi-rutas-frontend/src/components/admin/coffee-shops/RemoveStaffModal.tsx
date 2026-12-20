@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
-import type { StaffMemberRow } from '../../types/coffee-shops';
-import { coffeeShopsErrorMessage } from '../../services/coffee-shops.service';
+import type { StaffMemberRow } from '../../../types/coffee-shops';
+import { coffeeShopsErrorMessage } from '../../../services/coffee-shops.service';
 
 export interface RemoveStaffModalProps {
   isOpen: boolean;

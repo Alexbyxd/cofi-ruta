@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
-import type { CoffeeShopRow } from '../../types/coffee-shops';
-import { coffeeShopsErrorMessage } from '../../services/coffee-shops.service';
+import type { CoffeeShopRow } from '../../../types/coffee-shops';
+import { coffeeShopsErrorMessage } from '../../../services/coffee-shops.service';
 
 export interface SuspendCoffeeShopModalProps {
   isOpen: boolean;

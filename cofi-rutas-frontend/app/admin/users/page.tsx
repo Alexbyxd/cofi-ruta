@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { AdminUsersScreen } from '@/components/dashboard/AdminUsersScreen';
+import { AdminUsersScreen } from '@/components/admin/users/AdminUsersScreen';
 
 export const instant = false;
 

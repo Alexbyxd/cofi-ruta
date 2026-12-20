@@ -9,11 +9,11 @@ import {
   type MerchantRole,
   type StaffMemberRow,
   type UpdateStaffPayload,
-} from '../../types/coffee-shops';
+} from '../../../types/coffee-shops';
 import {
   CoffeeShopsApiError,
   coffeeShopsErrorMessage,
-} from '../../services/coffee-shops.service';
+} from '../../../services/coffee-shops.service';
 import { RemoveStaffModal } from './RemoveStaffModal';
 
 export interface CoffeeShopStaffSectionProps {

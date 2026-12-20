@@ -9,7 +9,7 @@ import {
   updateCoffeeShopPayloadSchema,
   updateMenuItemPayloadSchema,
   updateStaffPayloadSchema,
-} from '../../types/coffee-shops';
+} from './coffee-shops';
 
 const SHOP_ROW = {
   id: 'cs-1',

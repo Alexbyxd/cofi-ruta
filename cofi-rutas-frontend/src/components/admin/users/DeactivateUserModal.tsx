@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
-import type { UserRow } from '../../types/users';
-import { usersErrorMessage } from '../../services/users.service';
+import type { UserRow } from '../../../types/users';
+import { usersErrorMessage } from '../../../services/users.service';
 
 export interface DeactivateUserModalProps {
   isOpen: boolean;

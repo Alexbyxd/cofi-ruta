@@ -5,11 +5,11 @@ import {
   updateCoffeeShopPayloadSchema,
   type CoffeeShopDetail,
   type UpdateCoffeeShopPayload,
-} from '../../types/coffee-shops';
+} from '../../../types/coffee-shops';
 import {
   CoffeeShopsApiError,
   coffeeShopsErrorMessage,
-} from '../../services/coffee-shops.service';
+} from '../../../services/coffee-shops.service';
 
 export interface CoffeeShopBaseFormProps {
   shop: CoffeeShopDetail;

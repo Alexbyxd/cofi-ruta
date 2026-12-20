@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { CoffeeShopStatus } from '../../types/coffee-shops';
+import type { CoffeeShopStatus } from '../../../types/coffee-shops';
 
 export interface CoffeeShopStatusFilterChipsProps {
   status: CoffeeShopStatus | null;

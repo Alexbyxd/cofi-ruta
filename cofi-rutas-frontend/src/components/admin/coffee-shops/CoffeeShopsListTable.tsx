@@ -9,7 +9,7 @@ import {
   Store,
   Users,
 } from 'lucide-react';
-import type { CoffeeShopRow } from '../../types/coffee-shops';
+import type { CoffeeShopRow } from '../../../types/coffee-shops';
 import { CoffeeShopStatusChip } from './CoffeeShopStatusChip';
 
 export interface CoffeeShopsListTableProps {

@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, Ban } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
-import { resolvePanelAccess } from '../../lib/admin-access';
-import { fetchPanelAccess } from '../../lib/panel-access';
+import { useAuth } from '../../../hooks/useAuth';
+import { resolvePanelAccess } from '../../../lib/panel/admin-access';
+import { fetchPanelAccess } from '../../../lib/panel/panel-access';
 import {
   coffeeShopsErrorMessage,
   coffeeShopsService,
-} from '../../services/coffee-shops.service';
+} from '../../../services/coffee-shops.service';
 import type {
   CategoryRow,
   CoffeeShopDetail,
@@ -20,9 +20,9 @@ import type {
   UpdateCoffeeShopPayload,
   UpdateMenuItemPayload,
   UpdateStaffPayload,
-} from '../../types/coffee-shops';
-import { SuperadminSidebar } from './SuperadminSidebar';
-import { SuperadminHeader } from './SuperadminHeader';
+} from '../../../types/coffee-shops';
+import { SuperadminSidebar } from '../layout/SuperadminSidebar';
+import { SuperadminHeader } from '../layout/SuperadminHeader';
 import { CoffeeShopStatusChip } from './CoffeeShopStatusChip';
 import { CoffeeShopBaseForm } from './CoffeeShopBaseForm';
 import { CoffeeShopOpeningHoursSection } from './CoffeeShopOpeningHoursSection';

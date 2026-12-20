@@ -10,11 +10,11 @@ import {
   type DecimalValue,
   type MenuItemRow,
   type UpdateMenuItemPayload,
-} from '../../types/coffee-shops';
+} from '../../../types/coffee-shops';
 import {
   CoffeeShopsApiError,
   coffeeShopsErrorMessage,
-} from '../../services/coffee-shops.service';
+} from '../../../services/coffee-shops.service';
 
 export interface MenuItemFormModalProps {
   isOpen: boolean;

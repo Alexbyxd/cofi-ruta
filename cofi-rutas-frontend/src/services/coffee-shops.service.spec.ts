@@ -3,7 +3,7 @@ import {
   CoffeeShopsApiError,
   CoffeeShopsService,
   coffeeShopsErrorMessage,
-} from '../../services/coffee-shops.service';
+} from './coffee-shops.service';
 
 const BASE = 'http://localhost:3001/api/v1';
 

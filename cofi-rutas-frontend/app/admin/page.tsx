@@ -3,18 +3,16 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import {
-  AnalyticsCharts,
-  CoffeeShopsTable,
-  KPICards,
-  LiveCheckinsFeed,
-  PINGeneratorModal,
-  SuperadminHeader,
-  SuperadminSidebar,
-} from '@/components/dashboard';
-import { AdminBottomNav } from '@/components/dashboard/AdminBottomNav';
-import { resolvePanelAccess } from '@/lib/admin-access';
-import { fetchPanelAccess } from '@/lib/panel-access';
+import { AnalyticsCharts } from '@/components/admin/overview/AnalyticsCharts';
+import { CoffeeShopsTable } from '@/components/admin/overview/CoffeeShopsTable';
+import { KPICards } from '@/components/admin/overview/KPICards';
+import { LiveCheckinsFeed } from '@/components/admin/overview/LiveCheckinsFeed';
+import { PINGeneratorModal } from '@/components/admin/overview/PINGeneratorModal';
+import { SuperadminHeader } from '@/components/admin/layout/SuperadminHeader';
+import { SuperadminSidebar } from '@/components/admin/layout/SuperadminSidebar';
+import { AdminBottomNav } from '@/components/admin/layout/AdminBottomNav';
+import { resolvePanelAccess } from '@/lib/panel/admin-access';
+import { fetchPanelAccess } from '@/lib/panel/panel-access';
 
 /**
  * Base del auth en la API. `panel-access` no vive bajo `/auth` porque ese

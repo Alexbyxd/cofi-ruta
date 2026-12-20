@@ -8,7 +8,7 @@ import type {
   DecimalValue,
   MenuItemRow,
   UpdateMenuItemPayload,
-} from '../../types/coffee-shops';
+} from '../../../types/coffee-shops';
 import { MenuItemFormModal } from './MenuItemFormModal';
 import { ArchiveMenuItemModal } from './ArchiveMenuItemModal';
 

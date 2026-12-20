@@ -6,8 +6,8 @@ import {
   type OpeningHour,
   type OpeningHourPayload,
   type OpeningHoursPayload,
-} from '../../types/coffee-shops';
-import { coffeeShopsErrorMessage } from '../../services/coffee-shops.service';
+} from '../../../types/coffee-shops';
+import { coffeeShopsErrorMessage } from '../../../services/coffee-shops.service';
 
 export interface CoffeeShopOpeningHoursSectionProps {
   openingHours: OpeningHour[];

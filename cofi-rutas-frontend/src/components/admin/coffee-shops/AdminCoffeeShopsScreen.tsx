@@ -2,30 +2,34 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, UserPlus, X } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
-import { resolvePanelAccess } from '@/lib/admin-access';
-import { fetchPanelAccess } from '@/lib/panel-access';
+import { AlertTriangle, Plus, X } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
+import { resolvePanelAccess } from '../../../lib/panel/admin-access';
+import { fetchPanelAccess } from '../../../lib/panel/panel-access';
 import {
-  usersErrorMessage,
-  usersService,
-} from '@/services/users.service';
+  coffeeShopsErrorMessage,
+  coffeeShopsService,
+} from '../../../services/coffee-shops.service';
 import type {
-  CreateUserPayload,
-  ListUsersQuery,
-  UpdateUserPayload,
-  UserRole,
-  UserRow,
-} from '@/types/users';
-import { SuperadminSidebar } from './SuperadminSidebar';
-import { SuperadminHeader } from './SuperadminHeader';
-import { UsersSearchBox } from './UsersSearchBox';
-import { UserFilterChips } from './UserFilterChips';
-import { UsersTable } from './UsersTable';
-import { UsersPagination } from './UsersPagination';
-import { UserFormModal } from './UserFormModal';
-import { DeactivateUserModal } from './DeactivateUserModal';
+  CoffeeShopRow,
+  CoffeeShopStatus,
+  CoffeeShopsListQuery,
+  CreateCoffeeShopPayload,
+} from '../../../types/coffee-shops';
+import { SuperadminSidebar } from '../layout/SuperadminSidebar';
+import { SuperadminHeader } from '../layout/SuperadminHeader';
+import { CoffeeShopSearchBox } from './CoffeeShopSearchBox';
+import { CoffeeShopStatusFilterChips } from './CoffeeShopStatusFilterChips';
+import { CoffeeShopsListTable } from './CoffeeShopsListTable';
+import { CoffeeShopsPagination } from './CoffeeShopsPagination';
+import { CoffeeShopFormModal } from './CoffeeShopFormModal';
+import { SuspendCoffeeShopModal } from './SuspendCoffeeShopModal';
+import { COFFEE_SHOPS_STYLES } from './coffee-shops.styles';
 
+/**
+ * Base del auth en la API. `panel-access` no vive bajo `/auth` porque ese
+ * prefijo lo atiende el handler wildcard de Better Auth.
+ */
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1'
 ).replace(/\/+$/, '');
@@ -33,28 +37,16 @@ const API_BASE = (
 const PAGE_LIMIT = 20;
 const SEARCH_DEBOUNCE_MS = 300;
 
-const USERS_STYLES = `
-  .brutal-border-2 { border: 2px solid #1A0F0A; }
-  .brutal-btn { transition: all 0.15s ease-out; }
-  .brutal-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px 0px #1A0F0A; }
-  .brutal-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px #1A0F0A !important; }
-  .brutal-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-  .brutal-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px 0px #1A0F0A; }
-  .shadow-brutal-sm { box-shadow: 2px 2px 0px 0px #1A0F0A; }
-  .shadow-brutal { box-shadow: 4px 4px 0px 0px #1A0F0A; }
-  .shadow-brutal-lg { box-shadow: 8px 8px 0px 0px #1A0F0A; }
-  .font-display { font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif; }
-  .font-body { font-family: var(--font-dm-sans), "DM Sans", sans-serif; }
-`;
-
 /**
- * Pantalla `/admin/users` (S1, S2, S3, S7, S8).
+ * Pantalla `/admin/coffee-shops` (S1, S4, S6, S7).
  *
  * Mismo gate que `app/admin/page.tsx`: `useAuth` para la sesión, `panel-access`
  * para resolver la pertenencia y `resolvePanelAccess` para decidir. Sin sesión
- * va a `/login`; sin acceso al panel va a `/home`.
+ * va a `/login`; sin acceso al panel va a `/home`. El backend ya acota lo que
+ * un OWNER puede ver (sólo sus cafeterías); la UI no manda ningún filtro de
+ * pertenencia.
  */
-export function AdminUsersScreen() {
+export function AdminCoffeeShopsScreen() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
@@ -65,24 +57,25 @@ export function AdminUsersScreen() {
 
   const access = resolvePanelAccess({ role: user?.role, merchantRole });
   const canAccess = access.canAccess;
+  const isSuperadmin = access.role === 'SUPERADMIN';
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState<UserRole | null>(null);
-  const [activeFilter, setActiveFilter] = useState<boolean | null>(null);
+  const [statusFilter, setStatusFilter] = useState<CoffeeShopStatus | null>(
+    null,
+  );
   const [page, setPage] = useState(1);
 
-  const [users, setUsers] = useState<UserRow[]>([]);
+  const [coffeeShops, setCoffeeShops] = useState<CoffeeShopRow[]>([]);
   const [total, setTotal] = useState(0);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<UserRow | null>(null);
-  const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
-  const [deactivateTarget, setDeactivateTarget] = useState<UserRow | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [suspendTarget, setSuspendTarget] = useState<CoffeeShopRow | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -135,22 +128,21 @@ export function AdminUsersScreen() {
     let cancelled = false;
 
     void (async () => {
-      const query: ListUsersQuery = { page, limit: PAGE_LIMIT };
+      const query: CoffeeShopsListQuery = { page, limit: PAGE_LIMIT };
       const search = debouncedSearch.trim();
       if (search) query.search = search;
-      if (roleFilter) query.role = roleFilter;
-      if (activeFilter !== null) query.isActive = activeFilter;
+      if (statusFilter) query.status = statusFilter;
 
       try {
-        const response = await usersService.listUsers(query);
+        const response = await coffeeShopsService.listCoffeeShops(query);
         if (cancelled) return;
-        setUsers(response.data);
+        setCoffeeShops(response.data);
         setTotal(response.total);
       } catch (error) {
         if (cancelled) return;
-        setUsers([]);
+        setCoffeeShops([]);
         setTotal(0);
-        setListError(usersErrorMessage(error));
+        setListError(coffeeShopsErrorMessage(error));
       } finally {
         if (!cancelled) setListLoading(false);
       }
@@ -165,8 +157,7 @@ export function AdminUsersScreen() {
     canAccess,
     page,
     debouncedSearch,
-    roleFilter,
-    activeFilter,
+    statusFilter,
     reloadKey,
   ]);
 
@@ -176,7 +167,7 @@ export function AdminUsersScreen() {
         <div className="text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-crema-gold border-t-transparent" />
           <p className="font-display text-sm font-bold uppercase text-espresso-ink">
-            Cargando usuarios…
+            Cargando cafeterías…
           </p>
         </div>
       </div>
@@ -190,37 +181,32 @@ export function AdminUsersScreen() {
   const userName = user.fullName || user.name || 'Operador';
   const userEmail = user.email || '';
   const avatarUrl = user.avatarUrl ?? user.image ?? undefined;
-  const hasFilters =
-    debouncedSearch.trim() !== '' || roleFilter !== null || activeFilter !== null;
+  const hasFilters = debouncedSearch.trim() !== '' || statusFilter !== null;
+
+  const reloadList = () => {
+    setListError(null);
+    setListLoading(true);
+    setReloadKey((value) => value + 1);
+  };
 
   const openCreateModal = () => {
-    setEditingUser(null);
-    setModalOpen(true);
+    if (!isSuperadmin) return;
+    setCreateOpen(true);
   };
 
-  const openEditModal = (target: UserRow) => {
-    setEditingUser(target);
-    setModalOpen(true);
+  const closeCreateModal = () => {
+    setCreateOpen(false);
   };
 
-  const closeModal = () => {
-    setModalOpen(false);
-    setEditingUser(null);
+  const openFicha = (shop: CoffeeShopRow) => {
+    router.push(`/admin/coffee-shops/${shop.id}`);
   };
 
-  const handleRoleChange = (nextRole: UserRole | null) => {
-    if (nextRole === roleFilter) return;
+  const handleStatusChange = (nextStatus: CoffeeShopStatus | null) => {
+    if (nextStatus === statusFilter) return;
     setListError(null);
     setListLoading(true);
-    setRoleFilter(nextRole);
-    setPage(1);
-  };
-
-  const handleActiveChange = (nextActive: boolean | null) => {
-    if (nextActive === activeFilter) return;
-    setListError(null);
-    setListLoading(true);
-    setActiveFilter(nextActive);
+    setStatusFilter(nextStatus);
     setPage(1);
   };
 
@@ -229,8 +215,7 @@ export function AdminUsersScreen() {
     setListLoading(true);
     setSearchInput('');
     setDebouncedSearch('');
-    setRoleFilter(null);
-    setActiveFilter(null);
+    setStatusFilter(null);
     setPage(1);
   };
 
@@ -241,53 +226,28 @@ export function AdminUsersScreen() {
     setPage(nextPage);
   };
 
-  const handleRetry = () => {
-    setListError(null);
-    setListLoading(true);
-    setReloadKey((value) => value + 1);
-  };
-
-  const handleCreate = async (payload: CreateUserPayload) => {
-    await usersService.createUser(payload);
+  const handleCreate = async (payload: CreateCoffeeShopPayload) => {
+    await coffeeShopsService.createCoffeeShop(payload);
     setListError(null);
     setListLoading(true);
     setPage(1);
     setReloadKey((value) => value + 1);
   };
 
-  const handleUpdate = async (id: string, payload: UpdateUserPayload) => {
-    await usersService.updateUser(id, payload);
-    setListError(null);
-    setListLoading(true);
-    setReloadKey((value) => value + 1);
-  };
-
-  const handleDeactivate = async (target: UserRow) => {
-    if (deactivatingId) return;
-    // La baja se confirma en el modal, no con el diálogo nativo del navegador.
-    setActionError(null);
-    setDeactivateTarget(target);
-  };
-
-  const confirmDeactivate = async () => {
-    if (!deactivateTarget || deactivatingId) return;
-    const target = deactivateTarget;
-
-    setDeactivatingId(target.id);
-    try {
-      await usersService.updateUser(target.id, { isActive: false });
-      setListError(null);
-      setListLoading(true);
-      setReloadKey((value) => value + 1);
-      setDeactivateTarget(null);
-    } finally {
-      setDeactivatingId(null);
-    }
+  const confirmSuspend = async () => {
+    if (!suspendTarget) return;
+    // El error (por ejemplo `403 STATUS_REQUIRES_SUPERADMIN`) se propaga al
+    // modal, que lo imprime sin cerrarse: la lista no cambió.
+    await coffeeShopsService.updateCoffeeShop(suspendTarget.id, {
+      status: 'SUSPENDED',
+    });
+    setSuspendTarget(null);
+    reloadList();
   };
 
   return (
     <div className="min-h-screen bg-cream-bg flex">
-      <style jsx global>{USERS_STYLES}</style>
+      <style jsx global>{COFFEE_SHOPS_STYLES}</style>
 
       <div className="hidden lg:block">
         <SuperadminSidebar
@@ -330,39 +290,42 @@ export function AdminUsersScreen() {
                 Oruro Operations HQ · Administración
               </p>
               <h1 className="mt-1 font-display text-2xl font-black uppercase leading-none text-espresso-ink sm:text-3xl">
-                Gestión de usuarios
+                Gestión de cafeterías
               </h1>
               <p className="mt-2 max-w-2xl font-[family-name:var(--font-dm-sans)] text-sm font-medium text-espresso-ink/70">
-                Altas, rol de cuenta y estado de acceso. Desactivar conserva la
-                cuenta y le quita el acceso; no hay borrado físico.
+                Altas, estado y ficha de cada cafetería. La baja es un cambio de
+                estado: no hay borrado físico.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-espresso-ink px-3 py-1.5 font-display text-[10px] font-bold uppercase tracking-widest text-cream-bg">
                 {access.role} · CONSOLA ACTIVA
               </span>
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="flex items-center gap-2 rounded-lg brutal-border bg-crema-gold px-4 py-2.5 font-display text-xs font-bold uppercase text-espresso-ink shadow-brutal-sm brutal-btn"
-              >
-                <UserPlus size={16} strokeWidth={2.5} aria-hidden="true" />
-                Nuevo usuario
-              </button>
+              {isSuperadmin && (
+                <button
+                  type="button"
+                  onClick={openCreateModal}
+                  className="flex items-center gap-2 rounded-lg brutal-border bg-crema-gold px-4 py-2.5 font-display text-xs font-bold uppercase text-espresso-ink shadow-brutal-sm brutal-btn"
+                >
+                  <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+                  Nueva cafetería
+                </button>
+              )}
             </div>
           </div>
 
           <section className="flex flex-col gap-4 rounded-lg brutal-border bg-white p-4 shadow-brutal sm:p-5">
-            <UsersSearchBox value={searchInput} onChange={setSearchInput} />
-            <UserFilterChips
-              role={roleFilter}
-              isActive={activeFilter}
-              onRoleChange={handleRoleChange}
-              onActiveChange={handleActiveChange}
+            <CoffeeShopSearchBox
+              value={searchInput}
+              onChange={setSearchInput}
+            />
+            <CoffeeShopStatusFilterChips
+              status={statusFilter}
+              onStatusChange={handleStatusChange}
             />
           </section>
 
-          {actionError && (
+          {listError && !listLoading && coffeeShops.length > 0 && (
             <div
               role="alert"
               className="flex items-start justify-between gap-3 rounded-lg brutal-border bg-[#FFDAD6] p-3 shadow-brutal-sm"
@@ -375,12 +338,12 @@ export function AdminUsersScreen() {
                   aria-hidden="true"
                 />
                 <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-[#93000A]">
-                  {actionError}
+                  {listError}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setActionError(null)}
+                onClick={() => setListError(null)}
                 aria-label="Cerrar error"
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-espresso-ink bg-white text-espresso-ink"
               >
@@ -389,21 +352,27 @@ export function AdminUsersScreen() {
             </div>
           )}
 
-          <UsersTable
-            users={users}
+          <CoffeeShopsListTable
+            coffeeShops={coffeeShops}
             isLoading={listLoading}
-            error={listError}
-            onRetry={handleRetry}
-            onCreate={openCreateModal}
-            onEdit={openEditModal}
-            onDeactivate={handleDeactivate}
-            deactivatingId={deactivatingId}
-            emptyActionLabel={hasFilters ? 'Limpiar filtros' : 'Crear usuario'}
-            onEmptyAction={hasFilters ? clearFilters : openCreateModal}
+            error={listLoading ? null : listError}
+            onRetry={reloadList}
+            onCreate={isSuperadmin ? openCreateModal : undefined}
+            onOpen={openFicha}
+            onSuspend={isSuperadmin ? setSuspendTarget : undefined}
+            canSuspend={isSuperadmin}
+            emptyActionLabel={hasFilters ? 'Limpiar filtros' : 'Nueva cafetería'}
+            onEmptyAction={
+              hasFilters
+                ? clearFilters
+                : isSuperadmin
+                  ? openCreateModal
+                  : undefined
+            }
           />
 
           {!listLoading && !listError && total > 0 && (
-            <UsersPagination
+            <CoffeeShopsPagination
               page={page}
               limit={PAGE_LIMIT}
               total={total}
@@ -413,25 +382,21 @@ export function AdminUsersScreen() {
         </main>
       </div>
 
-      {modalOpen && (
-        <UserFormModal
-          key={editingUser?.id ?? 'new-user'}
-          isOpen={modalOpen}
-          user={editingUser}
-          onClose={closeModal}
+      {isSuperadmin && createOpen && (
+        <CoffeeShopFormModal
+          key="new-coffee-shop"
+          isOpen={createOpen}
+          onClose={closeCreateModal}
           onCreate={handleCreate}
-          onUpdate={handleUpdate}
         />
       )}
 
-      <DeactivateUserModal
-        key={deactivateTarget?.id ?? 'no-deactivate-target'}
-        isOpen={deactivateTarget !== null}
-        user={deactivateTarget}
-        onClose={() => {
-          if (!deactivatingId) setDeactivateTarget(null);
-        }}
-        onConfirm={confirmDeactivate}
+      <SuspendCoffeeShopModal
+        key={suspendTarget?.id ?? 'no-suspend-target'}
+        isOpen={suspendTarget !== null}
+        coffeeShop={suspendTarget}
+        onClose={() => setSuspendTarget(null)}
+        onConfirm={confirmSuspend}
       />
     </div>
   );

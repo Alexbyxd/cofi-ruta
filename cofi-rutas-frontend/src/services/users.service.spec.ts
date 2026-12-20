@@ -3,7 +3,7 @@ import {
   UsersApiError,
   UsersService,
   usersErrorMessage,
-} from '../../services/users.service';
+} from './users.service';
 
 const BASE = 'http://localhost:3001/api/v1';
 

@@ -5,11 +5,11 @@ import { X } from 'lucide-react';
 import {
   createCoffeeShopPayloadSchema,
   type CreateCoffeeShopPayload,
-} from '../../types/coffee-shops';
+} from '../../../types/coffee-shops';
 import {
   CoffeeShopsApiError,
   coffeeShopsErrorMessage,
-} from '../../services/coffee-shops.service';
+} from '../../../services/coffee-shops.service';
 
 export interface CoffeeShopFormModalProps {
   isOpen: boolean;
