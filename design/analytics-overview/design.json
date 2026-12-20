@@ -1,0 +1,13 @@
+{
+  "title": "Resumen analítico del panel — adaptación de la referencia al design Coffee-Brutalism",
+  "brief": "Tomar la imagen de referencia del dashboard de analítica de podcasts (top bar con pills y buscador, hero destacado, gráfico de retención con tooltip, columna de KPIs con matriz de puntos, tabla de últimos episodios con mini barras, gráfico de barras apiladas por mes y ranking por país) y adaptarla a CofiRutas con los tokens de design/system.md.",
+  "artboards": [
+    {
+      "file": "01-analytics-overview.html",
+      "title": "Resumen analítico con la estructura de la referencia en Coffee-Brutalism",
+      "tradeoff": "Mantiene la composición densa de la referencia (tres columnas, dos filas, tarjetas con muchas métricas) y la traduce a bordes de 3px, sombras duras y la paleta crema/oro/terracota/verde; las métricas fuertes (retorno, visitas) son datos de muestra porque todavía no existen visitas verificadas ni reseñas en la base.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
