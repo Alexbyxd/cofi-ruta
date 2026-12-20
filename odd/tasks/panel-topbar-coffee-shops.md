@@ -156,3 +156,15 @@ alcance: "Sí: barra superior en todo el panel + pantalla de cafeterías".
   latitude, longitude, phone, whatsapp, instagram`; no renderiza `status` ni `coverUrl`.
 - El DTO del backend acepta `status` en alta y edición, pero no `coverUrl`.
 - Horarios, menú y staff se editan hoy solo en la ficha (`/admin/coffee-shops/[id]`).
+
+### L9 (evidencia del wizard, 2026-12-20)
+
+- Backend (`60a4842`): `coverUrl` opcional (trim, máx. 500) en create/update, persistido y devuelto
+  en fila y detalle; `null` lo limpia. 88 unit + 21 DB verdes, lint 0 errores.
+- Frontend (`2bf31ea`): wizard de 3 pasos (Datos con estado solo-SUPERADMIN y portada → Horarios →
+  Menú), orquestación con reintento por id creado en `coffee-shop-wizard-submission.ts`. 130 tests
+  en 19 archivos, `tsc` limpio, lint 0 errores.
+- Smoke HTTP real del flujo completo: `POST` con `status: ACTIVE` y `coverUrl` → 201 con ambos
+  guardados; `PUT .../opening-hours` (lunes 08:00–20:00) devuelve el set; `POST .../menu` crea el
+  ítem; el detalle trae `coverUrl`, 1 horario y el ítem del menú. Cafetería temporal borrada: el
+  listado volvió a 22 y `counts` a `{22, 22, 0, 0, staff: 4, menuItems: 154}`.
