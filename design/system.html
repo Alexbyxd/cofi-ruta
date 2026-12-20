@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CofiRutas — Design system</title>
+<style>
+  :root {
+    --ink: #1A0F0A;
+    --cream: #FAF4EC;
+    --gold: #E59840;
+    --gold-light: #FFB86D;
+    --yellow: #FACC15;
+    --mocha: #4A2E1B;
+    --terracotta: #DE7C5A;
+    --terracotta-light: #FFDBCF;
+    --leaf: #6B8E4E;
+    --surface: #FFF8F0;
+    --card: #FFFFFF;
+    --surface-container: #F3EDE5;
+    --surface-container-high: #EDE7DF;
+    --frappe: #D8B18A;
+    --on-surface-variant: #524437;
+    --error: #BA1A1A;
+    --error-container: #FFDAD6;
+    --on-error-container: #93000A;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+  .wrap { width: 1440px; margin: 0 auto; padding: 40px 48px 72px; }
+  h1, h2, h3, .display { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
+  h1 { font-size: 40px; font-weight: 900; margin: 0 0 8px; }
+  h2 { font-size: 20px; font-weight: 900; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 3px solid var(--ink); }
+  .eyebrow { font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mocha); }
+  .grid { display: grid; gap: 16px; }
+  .swatches { grid-template-columns: repeat(6, 1fr); }
+  .swatch { border: 3px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); overflow: hidden; background: var(--card); }
+  .swatch .chip { height: 56px; border-bottom: 3px solid var(--ink); }
+  .swatch .meta { padding: 8px 10px; font-size: 12px; }
+  .swatch code { display: block; font-size: 12px; }
+  .swatch .hex { color: var(--on-surface-variant); }
+  .brutal-border { border: 3px solid var(--ink); }
+  .shadow-sm { box-shadow: 2px 2px 0 0 var(--ink); }
+  .shadow-md { box-shadow: 4px 4px 0 0 var(--ink); }
+  .shadow-lg { box-shadow: 8px 8px 0 0 var(--ink); }
+  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .btn { font-family: var(--display); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; border: 3px solid var(--ink); border-radius: 8px; padding: 10px 16px; box-shadow: 4px 4px 0 0 var(--ink); cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn-primary { background: var(--gold); color: var(--ink); }
+  .btn-secondary { background: var(--card); color: var(--ink); }
+  .btn-accent { background: var(--terracotta); color: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 9999px; padding: 3px 10px; font-family: var(--display); font-size: 12px; font-weight: 700; text-transform: uppercase; box-shadow: 2px 2px 0 0 var(--ink); background: var(--card); }
+  .chip-active { background: var(--leaf); color: #fff; }
+  .chip-off { background: var(--surface-container); color: var(--on-surface-variant); }
+  .chip-gold { background: var(--gold); }
+  .chip-terra { background: var(--terracotta-light); color: var(--terracotta); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .input { border: 3px solid var(--ink); border-radius: 8px; padding: 10px 12px; font-family: var(--body); font-size: 14px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .input::placeholder { color: color-mix(in srgb, var(--ink) 50%, transparent); }
+  .input:focus { outline: none; box-shadow: 4px 4px 0 0 var(--gold); }
+  .input.invalid { border-color: var(--error); box-shadow: 2px 2px 0 0 var(--error); }
+  .err { font-size: 12px; color: var(--error); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); overflow: hidden; }
+  thead th { background: var(--gold); font-family: var(--display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; text-align: left; padding: 10px 14px; border-bottom: 3px solid var(--ink); }
+  tbody td { padding: 10px 14px; font-size: 14px; border-bottom: 2px solid var(--ink); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface); }
+  .modal { width: 520px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 8px 8px 0 0 var(--ink); padding: 20px; }
+  .modal h3 { font-size: 20px; font-weight: 900; margin: 4px 0 12px; }
+  .modal .foot { display: flex; justify-content: space-between; gap: 12px; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); padding-top: 14px; margin-top: 16px; }
+  .panel { background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 18px; }
+  .type-row { display: flex; align-items: baseline; gap: 24px; padding: 8px 0; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+  .type-row .tag { width: 180px; font-size: 12px; color: var(--on-surface-variant); }
+  .radius-sample { width: 96px; height: 64px; border: 3px solid var(--ink); background: var(--card); display: grid; place-items: center; font-size: 12px; }
+  .elev { width: 150px; height: 84px; border: 3px solid var(--ink); border-radius: 8px; background: var(--card); display: grid; place-items: center; font-size: 12px; }
+  .motion-demo { width: 150px; height: 84px; border: 3px solid var(--ink); border-radius: 8px; background: var(--gold); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 12px; text-transform: uppercase; box-shadow: 4px 4px 0 0 var(--ink); transition: transform 0.1s ease, box-shadow 0.1s ease; cursor: pointer; }
+  .motion-demo:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .motion-demo { transition: none; }
+    .btn:active, .motion-demo:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">CofiRutas · sistema de diseño</p>
+  <h1>Design system</h1>
+  <p>Tokens sincronizados de <code>cofi-rutas-frontend/app/globals.css</code> y <code>DESIGN.md</code>. Sin sombras difusas: profundidad por desplazamiento sólido de tinta.</p>
+
+  <h2>Colors</h2>
+  <div class="grid swatches">
+    <div class="swatch"><div class="chip" style="background:#1A0F0A"></div><div class="meta"><code>espresso-ink</code><span class="hex">#1A0F0A</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FAF4EC"></div><div class="meta"><code>cream-bg</code><span class="hex">#FAF4EC</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#E59840"></div><div class="meta"><code>crema-gold</code><span class="hex">#E59840</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFB86D"></div><div class="meta"><code>gold-light</code><span class="hex">#FFB86D</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FACC15"></div><div class="meta"><code>yellow-action</code><span class="hex">#FACC15</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#4A2E1B"></div><div class="meta"><code>deep-mocha</code><span class="hex">#4A2E1B</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#DE7C5A"></div><div class="meta"><code>terracotta</code><span class="hex">#DE7C5A</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFDBCF"></div><div class="meta"><code>terracotta-light</code><span class="hex">#FFDBCF</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#6B8E4E"></div><div class="meta"><code>leaf-green</code><span class="hex">#6B8E4E</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFF8F0"></div><div class="meta"><code>surface</code><span class="hex">#FFF8F0</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFFFFF"></div><div class="meta"><code>surface-card</code><span class="hex">#FFFFFF</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#F3EDE5"></div><div class="meta"><code>surface-container</code><span class="hex">#F3EDE5</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#EDE7DF"></div><div class="meta"><code>surface-container-high</code><span class="hex">#EDE7DF</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#D8B18A"></div><div class="meta"><code>frappe-toffee</code><span class="hex">#D8B18A</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFD1B5"></div><div class="meta"><code>secondary-container</code><span class="hex">#FFD1B5</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#F48E6A"></div><div class="meta"><code>tertiary-container</code><span class="hex">#F48E6A</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#524437"></div><div class="meta"><code>on-surface-variant</code><span class="hex">#524437</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#BA1A1A"></div><div class="meta"><code>error</code><span class="hex">#BA1A1A</span></div></div>
+  </div>
+
+  <h2>Typography</h2>
+  <div class="panel">
+    <div class="type-row"><span class="tag">display · 40px / 900</span><span style="font-family:var(--display);font-weight:900;font-size:40px;text-transform:uppercase">Cafeterías de Oruro</span></div>
+    <div class="type-row"><span class="tag">display · 20px / 900</span><span style="font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase">Nueva cafetería</span></div>
+    <div class="type-row"><span class="tag">label · 11px / 700 · 0.06em</span><span class="eyebrow">Confirmá la baja</span></div>
+    <div class="type-row"><span class="tag">body · 16px / 400</span><span>Perfecto Coffee Lounge · Centro · 22 cafeterías cargadas.</span></div>
+    <div class="type-row" style="border-bottom:0"><span class="tag">meta · 14px / 400</span><span style="font-size:14px;color:var(--on-surface-variant)">test-owner@cofirutas.local</span></div>
+  </div>
+
+  <h2>Shadows · Radius · Motion</h2>
+  <div class="row">
+    <div class="elev shadow-sm">2px 2px</div>
+    <div class="elev shadow-md">4px 4px</div>
+    <div class="elev shadow-lg">8px 8px</div>
+    <div class="radius-sample" style="border-radius:8px">8px lg</div>
+    <div class="radius-sample" style="border-radius:4px">4px sm</div>
+    <div class="radius-sample" style="border-radius:9999px">pill</div>
+    <button class="motion-demo" type="button">Mantené pulsado</button>
+  </div>
+
+  <h2>Components · Buttons &amp; Chips</h2>
+  <div class="row" style="align-items:center">
+    <button class="btn btn-primary" type="button">Guardar</button>
+    <button class="btn btn-secondary" type="button">Cancelar</button>
+    <button class="btn btn-accent" type="button">Desactivar</button>
+    <span class="chip chip-gold">Superadmin</span>
+    <span class="chip">Usuario</span>
+    <span class="chip chip-active">Activa</span>
+    <span class="chip chip-off">Inactiva</span>
+    <span class="chip chip-terra">500 m</span>
+  </div>
+
+  <h2>Components · Inputs</h2>
+  <div class="row">
+    <div class="field" style="width:280px"><label for="ds-1">Nombre</label><input id="ds-1" class="input" placeholder="Buscá por nombre o email" value="Perfecto Coffee Lounge"></div>
+    <div class="field" style="width:280px"><label for="ds-2">Correo</label><input id="ds-2" class="input invalid" value="no-es-un-correo" aria-invalid="true" aria-describedby="ds-2-err"><span id="ds-2-err" class="err">El correo no es válido</span></div>
+  </div>
+
+  <h2>Components · Data table</h2>
+  <table>
+    <thead><tr><th>Cafetería</th><th>Barrio</th><th>Estado</th><th>Staff</th><th>Acciones</th></tr></thead>
+    <tbody>
+      <tr><td>Perfecto Coffee Lounge</td><td>Centro</td><td><span class="chip chip-active">Activa</span></td><td>3</td><td>Editar</td></tr>
+      <tr><td>Sweet Toffee</td><td>Centro</td><td><span class="chip chip-active">Activa</span></td><td>0</td><td>Editar</td></tr>
+      <tr><td>Kusillo Café Lúdico</td><td>Centro</td><td><span class="chip chip-off">Borrador</span></td><td>0</td><td>Editar</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Components · Modal</h2>
+  <div class="modal shadow-lg">
+    <p class="eyebrow">Confirmá la baja</p>
+    <h3>Desactivar usuario</h3>
+    <p style="margin:0"><strong>Luis Mamani</strong> deja de poder entrar a la app y al panel, pero <strong>la cuenta no se borra</strong>: sigue en la lista y podés reactivarla cuando quieras.</p>
+    <p style="margin:8px 0 0;font-size:12px;color:var(--on-surface-variant)">luis@cofi.bo</p>
+    <div class="foot"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-accent" type="button">Desactivar</button></div>
+  </div>
+</div>
+</body>
+</html>

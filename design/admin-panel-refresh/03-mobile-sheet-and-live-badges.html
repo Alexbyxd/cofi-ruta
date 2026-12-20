@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Mobile-first con iconos: barra inferior con contadores + hoja de detalle · Panel CofiRutas</title>
+<style>
+  :root {
+    --ink: #1A0F0A; --cream: #FAF4EC; --gold: #E59840; --mocha: #4A2E1B; --terracotta: #DE7C5A;
+    --terracotta-light: #FFDBCF; --leaf: #6B8E4E; --surface: #FFF8F0; --card: #FFFFFF;
+    --surface-container: #F3EDE5; --on-surface-variant: #524437; --frappe: #D8B18A;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5; }
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 28px; padding: 24px; align-items: start; }
+  .caption { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0 0 8px; }
+
+  /* ---------- DESKTOP ---------- */
+  .desk { display: grid; grid-template-columns: 236px minmax(0, 1fr); border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--cream); box-shadow: 4px 4px 0 0 var(--ink); height: 760px; }
+  .rail { position: sticky; top: 0; align-self: start; height: 100%; overflow-y: auto; background: var(--card); border-right: 3px solid var(--ink); display: flex; flex-direction: column; }
+  .rail-head { padding: 14px; border-bottom: 3px solid var(--ink); display: flex; gap: 8px; align-items: center; }
+  .mark { width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 8px; background: var(--gold); display: grid; place-items: center; box-shadow: 2px 2px 0 0 var(--ink); }
+  .mark svg { width: 15px; height: 15px; }
+  .rail-head strong { font-family: var(--display); font-weight: 900; font-size: 13px; text-transform: uppercase; }
+  .rail nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 2px solid transparent; border-radius: 8px; text-decoration: none; color: var(--ink); font-family: var(--display); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .nav-item:hover { background: var(--surface); border-color: var(--ink); }
+  .nav-item[aria-current="page"] { background: var(--gold); border-color: var(--ink); box-shadow: 2px 2px 0 0 var(--ink); }
+  .nav-item:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .nav-item svg { width: 15px; height: 15px; flex: none; }
+  .nav-item .nav-label { flex: 1; }
+  .count { min-width: 26px; text-align: center; padding: 1px 6px; border: 2px solid var(--ink); border-radius: 9999px; background: var(--card); font-size: 10px; font-weight: 700; }
+  .count-zero { background: var(--surface-container); color: var(--on-surface-variant); border-color: transparent; }
+  .rail-foot { padding: 10px 14px; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); font-size: 10px; color: var(--on-surface-variant); }
+  .desk-main { padding: 16px 18px; overflow-y: auto; min-width: 0; }
+  .eyebrow { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0; }
+  h1 { font-family: var(--display); font-weight: 900; font-size: 22px; text-transform: uppercase; margin: 3px 0 10px; line-height: 1; display: flex; align-items: center; gap: 8px; }
+  h1 svg { width: 20px; height: 20px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); overflow: hidden; }
+  thead th { background: var(--gold); font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: left; padding: 7px 10px; border-bottom: 3px solid var(--ink); }
+  thead th .th-in { display: inline-flex; align-items: center; gap: 5px; }
+  thead th svg { width: 12px; height: 12px; }
+  tbody td { padding: 7px 10px; border-bottom: 2px solid var(--ink); font-size: 12px; vertical-align: middle; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .muted { color: var(--on-surface-variant); }
+  .cell-main { display: flex; align-items: center; gap: 8px; }
+  .tile { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); background: var(--gold); }
+  .tile svg { width: 13px; height: 13px; }
+  .cell-strong { font-weight: 700; }
+  .cell-sub { font-size: 10px; color: var(--on-surface-variant); }
+  .with-ico { display: inline-flex; align-items: center; gap: 5px; }
+  .with-ico svg { width: 12px; height: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--ink); border-radius: 9999px; padding: 1px 8px; font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; box-shadow: 2px 2px 0 0 var(--ink); background: var(--card); }
+  .chip svg { width: 10px; height: 10px; }
+  .chip-accent { background: var(--leaf); color: #fff; }
+  .chip-off { background: var(--surface-container); color: var(--on-surface-variant); box-shadow: none; }
+
+  /* ---------- PHONE ---------- */
+  .phone { width: 390px; height: 760px; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 0 var(--ink); overflow: hidden; background: var(--cream); position: relative; display: flex; flex-direction: column; }
+  .phone-top { padding: 12px 14px 10px; border-bottom: 3px solid var(--ink); background: var(--card); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .phone-top h2 { font-family: var(--display); font-weight: 900; font-size: 16px; text-transform: uppercase; margin: 0; }
+  .phone-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 11px; cursor: pointer; font-family: var(--body); color: var(--ink); }
+  .card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .card .tile { width: 32px; height: 32px; }
+  .card .tile svg { width: 16px; height: 16px; }
+  .card-body { min-width: 0; flex: 1; }
+  .card h3 { font-family: var(--display); font-size: 12px; font-weight: 900; text-transform: uppercase; margin: 0 0 2px; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--on-surface-variant); }
+  .card .meta span { display: inline-flex; align-items: center; gap: 4px; }
+  .card .meta svg { width: 11px; height: 11px; }
+  .card .chip { margin-top: 6px; }
+  .bottom-nav { border-top: 3px solid var(--ink); background: var(--card); display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tab { position: relative; padding: 8px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--ink); font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; border: 0; background: transparent; cursor: pointer; }
+  .tab[aria-current="page"] { background: var(--gold); }
+  .tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .tab svg { width: 17px; height: 17px; }
+  .tab .badge { position: absolute; top: 4px; right: 16px; min-width: 20px; text-align: center; padding: 0 5px; border: 2px solid var(--ink); border-radius: 9999px; background: var(--card); font-size: 9px; line-height: 14px; }
+
+  /* hoja de detalle */
+  .sheet, .form-sheet { position: absolute; inset: 0; background: var(--cream); display: none; flex-direction: column; }
+  .sheet[data-open="true"], .form-sheet[data-open="true"] { display: flex; }
+  .sheet-head { padding: 12px 14px 10px; border-bottom: 3px solid var(--ink); background: var(--card); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .sheet-head h2 { font-family: var(--display); font-weight: 900; font-size: 17px; text-transform: uppercase; margin: 2px 0 0; line-height: 1.05; display: flex; align-items: center; gap: 7px; }
+  .sheet-head h2 svg { width: 17px; height: 17px; }
+  .sheet-body, .form-body { flex: 1; overflow-y: auto; padding: 12px 14px; }
+  .form-body { display: flex; flex-direction: column; gap: 10px; }
+  .kv { display: grid; grid-template-columns: 100px 1fr; gap: 5px 10px; font-size: 12px; margin: 0 0 14px; }
+  .kv dt { color: var(--on-surface-variant); font-size: 11px; display: flex; align-items: center; gap: 4px; }
+  .kv dt svg { width: 11px; height: 11px; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .sheet-foot { border-top: 3px solid var(--ink); background: var(--card); padding: 10px 14px; display: flex; gap: 10px; }
+  .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); transition: transform .1s ease, box-shadow .1s ease; }
+  .btn svg { width: 13px; height: 13px; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn-primary { background: var(--gold); }
+  .btn-accent { background: var(--terracotta); color: #fff; }
+  .icon-btn { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); cursor: pointer; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .icon-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+  .field label svg { width: 12px; height: 12px; }
+  .input { border: 3px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-family: var(--body); font-size: 13px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .input:focus { outline: none; box-shadow: 4px 4px 0 0 var(--gold); }
+  @media (prefers-reduced-motion: reduce) { .btn, .card, .icon-btn { transition: none; } .btn:active, .card:active, .icon-btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="demo">
+  <div>
+    <p class="caption">Desktop ≥ 1024px · riel sticky con contadores en vivo</p>
+    <div class="desk">
+      <aside class="rail" aria-label="Navegación del panel">
+        <div class="rail-head"><span class="mark" data-ico="coffee" aria-hidden="true"></span><strong>Panel</strong></div>
+        <nav aria-label="Secciones">
+          <a class="nav-item" href="#" aria-current="page"><span data-ico="coffee" aria-hidden="true"></span><span class="nav-label">Cafeterías</span><span class="count" data-count="shops">22</span></a>
+          <a class="nav-item" href="#"><span data-ico="users" aria-hidden="true"></span><span class="nav-label">Usuarios</span><span class="count" data-count="users">8</span></a>
+          <a class="nav-item" href="#"><span data-ico="badge" aria-hidden="true"></span><span class="nav-label">Staff</span><span class="count" data-count="staff">4</span></a>
+          <a class="nav-item" href="#"><span data-ico="list" aria-hidden="true"></span><span class="nav-label">Menú</span><span class="count" data-count="menu">154</span></a>
+          <a class="nav-item" href="#"><span data-ico="star" aria-hidden="true"></span><span class="nav-label">Reseñas</span><span class="count count-zero">0</span></a>
+          <a class="nav-item" href="#"><span data-ico="check" aria-hidden="true"></span><span class="nav-label">Check-ins</span><span class="count count-zero">0</span></a>
+          <a class="nav-item" href="#"><span data-ico="key" aria-hidden="true"></span><span class="nav-label">PIN diario</span><span class="count count-zero">—</span></a>
+        </nav>
+        <div class="rail-foot">Contadores desde la API · 12:04</div>
+      </aside>
+      <div class="desk-main">
+        <p class="eyebrow">Operación · 22 registros</p>
+        <h1><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</h1>
+        <table>
+          <thead><tr>
+            <th><span class="th-in"><span data-ico="coffee" aria-hidden="true"></span>Nombre</span></th>
+            <th><span class="th-in"><span data-ico="pin" aria-hidden="true"></span>Barrio</span></th>
+            <th><span class="th-in"><span data-ico="check" aria-hidden="true"></span>Estado</span></th>
+          </tr></thead>
+          <tbody id="desk-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="caption">Mobile 390px · barra inferior con iconos y datos + hoja de detalle</p>
+    <div class="phone" id="phone">
+      <div class="phone-top">
+        <div><p class="eyebrow">Operación</p><h2>Cafeterías</h2></div>
+        <button class="icon-btn" type="button" aria-label="Nueva cafetería" onclick="openForm()"><span data-ico="plus" aria-hidden="true"></span></button>
+      </div>
+      <div class="phone-body" id="phone-cards"></div>
+      <nav class="bottom-nav" aria-label="Secciones">
+        <button class="tab" type="button" aria-current="page"><span data-ico="coffee" aria-hidden="true"></span>Cafés<span class="badge" data-count="shops">22</span></button>
+        <button class="tab" type="button"><span data-ico="users" aria-hidden="true"></span>Usuarios<span class="badge" data-count="users">8</span></button>
+        <button class="tab" type="button"><span data-ico="badge" aria-hidden="true"></span>Staff<span class="badge" data-count="staff">4</span></button>
+        <button class="tab" type="button"><span data-ico="list" aria-hidden="true"></span>Menú<span class="badge" data-count="menu">154</span></button>
+      </nav>
+
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+        <div class="sheet-head">
+          <div><p class="eyebrow">Ficha</p><h2 id="sheet-title">—</h2></div>
+          <button class="icon-btn" type="button" aria-label="Volver al listado" onclick="closeSheet()"><span data-ico="arrow-left" aria-hidden="true"></span></button>
+        </div>
+        <div class="sheet-body">
+          <p class="eyebrow" style="margin-bottom:6px">Datos base</p>
+          <dl class="kv" id="sheet-base"></dl>
+          <p class="eyebrow" style="margin-bottom:6px">Ubicación</p>
+          <dl class="kv" id="sheet-loc"></dl>
+          <p class="eyebrow" style="margin-bottom:6px">Operación</p>
+          <dl class="kv" id="sheet-ops"></dl>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn btn-accent" type="button"><span data-ico="ban" aria-hidden="true"></span>Suspender</button>
+          <button class="btn btn-primary" type="button" onclick="openForm()"><span data-ico="pencil" aria-hidden="true"></span>Editar</button>
+        </div>
+      </section>
+
+      <section class="form-sheet" id="form-sheet" role="dialog" aria-modal="true" aria-labelledby="mform-title" aria-hidden="true">
+        <div class="sheet-head">
+          <div><p class="eyebrow">Datos base</p><h2 id="mform-title">Nueva cafetería</h2></div>
+          <button class="icon-btn" type="button" aria-label="Cerrar" onclick="closeForm()"><span data-ico="x" aria-hidden="true"></span></button>
+        </div>
+        <div class="form-body">
+          <div class="field"><label for="m-name"><span data-ico="coffee" aria-hidden="true"></span>Nombre</label><input class="input" id="m-name" value="Perfecto Coffee Lounge"></div>
+          <div class="field"><label for="m-slug"><span data-ico="list" aria-hidden="true"></span>Slug</label><input class="input" id="m-slug" value="perfecto-coffee-lounge"></div>
+          <div class="field"><label for="m-address"><span data-ico="pin" aria-hidden="true"></span>Dirección</label><input class="input" id="m-address" value="Av. 6 de Agosto 1234"></div>
+          <div class="field"><label for="m-neigh"><span data-ico="pin" aria-hidden="true"></span>Barrio</label><input class="input" id="m-neigh" value="Centro"></div>
+          <div class="field"><label for="m-lat"><span data-ico="pin" aria-hidden="true"></span>Latitud</label><input class="input" id="m-lat" value="-17.966500"></div>
+          <div class="field"><label for="m-lng"><span data-ico="pin" aria-hidden="true"></span>Longitud</label><input class="input" id="m-lng" value="-67.114600"></div>
+          <div class="field"><label for="m-phone"><span data-ico="phone" aria-hidden="true"></span>Teléfono</label><input class="input" id="m-phone" value="2 525 1234"></div>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn" type="button" onclick="closeForm()">Cancelar</button>
+          <button class="btn btn-primary" type="button" onclick="closeForm()"><span data-ico="check" aria-hidden="true"></span>Guardar</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ICONS = {
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    badge: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    star: '<path d="M12 2l3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21l1.2-6.9-5-4.9 7-1z"/>',
+    check: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/>',
+    key: '<path d="M21 2l-2 2"/><path d="M15.5 7.5l3 3L22 7l-3-3"/><circle cx="8.5" cy="15.5" r="5.5"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    x: '<path d="M18 6L6 18M6 6l12 12"/>',
+    "arrow-left": '<path d="M19 12H5M12 19l-7-7 7-7"/>'
+  };
+  const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
+  const SHOPS = [
+    ["Perfecto Coffee Lounge", "perfecto-coffee-lounge", "Centro", "ACTIVE", 3, 18, "Av. 6 de Agosto 1234", "-17.966500", "-67.114600", "2 525 1234"],
+    ["Sweet Toffee", "sweet-toffee", "Centro", "ACTIVE", 0, 12, "Calle Bolívar 456", "-17.967100", "-67.115200", "2 525 2201"],
+    ["Coffee Break Oruro", "coffee-break-oruro", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 780", "-17.965800", "-67.114100", ""],
+    ["Café Alexander's Oruro", "cafe-alexanders-oruro", "Centro", "ACTIVE", 0, 14, "Calle Junín 910", "-17.966200", "-67.113800", "2 525 7788"],
+    ["Katurra Coffee", "katurra-coffee", "Centro", "ACTIVE", 0, 8, "Calle Iquique 220", "-17.967000", "-67.116000", ""],
+    ["Kusillo Café Lúdico", "kusillo-cafe-ludico", "Centro", "DRAFT", 0, 6, "Calle Sucre 1450", "-17.968400", "-67.112900", "2 525 3311"],
+    ["Café Roma", "cafe-roma", "Centro", "ACTIVE", 0, 11, "Calle Bolívar 1020", "-17.966900", "-67.113500", ""],
+    ["Estrella Pascualita", "estrella-pascualita", "Centro", "ACTIVE", 0, 7, "Calle Ayacucho 300", "-17.968100", "-67.115700", ""],
+    ["Asesino Cereal", "asesino-cereal", "Centro", "ACTIVE", 0, 10, "Potosí N.º 5536", "-17.966500", "-67.118000", ""],
+    ["Picasso Café Restaurante", "picasso-cafe-restaurante", "Centro", "SUSPENDED", 0, 15, "Calle Brasil 340", "-17.969000", "-67.112000", ""],
+    ["Altura Espresso Bar", "altura-espresso-bar", "Muyurina", "ACTIVE", 0, 9, "Av. Muyurina 1200", "-17.958900", "-67.109400", ""],
+    ["Norte Coffee House", "norte-coffee-house", "Zona Norte", "ACTIVE", 0, 8, "Av. Dehene 2300", "-17.952300", "-67.110200", ""],
+    ["Socavón Café", "socavon-cafe", "Centro", "ACTIVE", 0, 10, "Calle 6 de Octubre 1500", "-17.964700", "-67.116500", ""],
+    ["Vinto Brew Café", "vinto-brew-cafe", "Vinto", "ACTIVE", 0, 6, "Av. Principal s/n", "-17.959200", "-67.108800", ""],
+    ["Plaza Grill & Café", "plaza-grill-cafe", "Centro", "ACTIVE", 0, 12, "Plaza 10 de Febrero", "-17.967400", "-67.114900", ""],
+    ["Illimani Coffee Roasters", "illimani-coffee-roasters", "Centro", "ACTIVE", 0, 11, "Calle Murillo 650", "-17.966800", "-67.115100", ""],
+    ["San Miguel Café", "san-miguel-cafe", "San Miguel", "DRAFT", 0, 4, "Av. San Miguel 900", "-17.960100", "-67.117300", ""],
+    ["Tika Café", "tika-cafe", "Centro", "ACTIVE", 0, 7, "Calle Junín 400", "-17.967600", "-67.114600", ""],
+    ["Wayna Coffee Bar", "wayna-coffee-bar", "Muyurina", "ACTIVE", 0, 6, "Av. Muyurina 450", "-17.958400", "-67.109900", ""],
+    ["Café del Pagador", "cafe-del-pagador", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 100", "-17.966100", "-67.113300", ""],
+    ["La Casona Café", "la-casona-cafe", "Centro", "SUSPENDED", 0, 5, "Calle Sucre 780", "-17.968700", "-67.113700", ""],
+    ["Sumaj Café", "sumaj-cafe", "Zona Norte", "ACTIVE", 0, 6, "Av. Dehene 900", "-17.953100", "-67.110800", ""]
+  ];
+  const stateLabel = { ACTIVE: "Activa", DRAFT: "Borrador", SUSPENDED: "Suspendida" };
+  const stateClass = { ACTIVE: "chip chip-accent", DRAFT: "chip", SUSPENDED: "chip chip-off" };
+  const stateIcon = { ACTIVE: "check", DRAFT: "pencil", SUSPENDED: "ban" };
+
+  document.querySelectorAll("[data-ico]").forEach((el) => { el.innerHTML = svg(el.dataset.ico); });
+
+  document.getElementById("desk-rows").innerHTML = SHOPS.map((s, i) => `
+    <tr tabindex="0" role="button" data-i="${i}" aria-label="Ver ${s[0]}">
+      <td><div class="cell-main"><span class="tile">${svg("coffee")}</span><span><span class="cell-strong">${s[0]}</span><br><span class="cell-sub">/${s[1]}</span></span></div></td>
+      <td><span class="with-ico">${svg("pin")}${s[2]}</span></td>
+      <td><span class="${stateClass[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span></td>
+    </tr>`).join("");
+
+  document.getElementById("phone-cards").innerHTML = SHOPS.slice(0, 8).map((s, i) => `
+    <button class="card" type="button" data-i="${i}" aria-label="Ver ficha de ${s[0]}">
+      <span class="tile">${svg("coffee")}</span>
+      <span class="card-body">
+        <h3>${s[0]}</h3>
+        <span class="meta">
+          <span>${svg("pin")}${s[2]}</span>
+          <span>${svg("list")}${s[5]} ítems</span>
+          <span>${svg("badge")}${s[4]} staff</span>
+        </span>
+        <br><span class="${stateClass[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span>
+      </span>
+    </button>`).join("");
+
+  function openSheet(i) {
+    const s = SHOPS[i];
+    document.getElementById("sheet-title").innerHTML = `${svg("coffee")}${s[0]}`;
+    document.getElementById("sheet-base").innerHTML = `<dt>${svg("list")}Slug</dt><dd>/${s[1]}</dd><dt>${svg("check")}Estado</dt><dd><span class="${stateClass[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span></dd><dt>${svg("pencil")}Descripción</dt><dd>Café de especialidad con tostado propio.</dd>`;
+    document.getElementById("sheet-loc").innerHTML = `<dt>${svg("pin")}Dirección</dt><dd>${s[6]}</dd><dt>${svg("pin")}Barrio</dt><dd>${s[2]}</dd><dt>${svg("pin")}Coordenadas</dt><dd>${s[7]}, ${s[8]}</dd>`;
+    document.getElementById("sheet-ops").innerHTML = `<dt>${svg("phone")}Teléfono</dt><dd>${s[9] || "—"}</dd><dt>${svg("badge")}Staff</dt><dd>${s[4]}</dd><dt>${svg("list")}Menú</dt><dd>${s[5]} ítems</dd>`;
+    const sheet = document.getElementById("sheet");
+    sheet.dataset.open = "true"; sheet.setAttribute("aria-hidden", "false");
+  }
+  function closeSheet() { const s = document.getElementById("sheet"); s.dataset.open = "false"; s.setAttribute("aria-hidden", "true"); }
+  function openForm() { const f = document.getElementById("form-sheet"); f.dataset.open = "true"; f.setAttribute("aria-hidden", "false"); }
+  function closeForm() { const f = document.getElementById("form-sheet"); f.dataset.open = "false"; f.setAttribute("aria-hidden", "true"); }
+
+  document.getElementById("phone-cards").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]"); if (b) openSheet(Number(b.dataset.i));
+  });
+  document.querySelector(".desk-main").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr"); if (tr) openSheet(Number(tr.dataset.i));
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); closeForm(); } });
+
+  const totals = { shops: 22, users: 8, staff: 4, menu: 154 };
+  document.querySelectorAll("[data-count]").forEach((el) => { el.textContent = totals[el.dataset.count]; });
+</script>
+</body>
+</html>

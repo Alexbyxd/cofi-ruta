@@ -1,0 +1,27 @@
+{
+  "title": "Panel admin: forms en grilla, modal de detalle y riel sticky con contadores reales",
+  "brief": "Mejorar el diseño de los formularios del panel (están muy largos: más simples, divididos por grilla), abrir un modal al tocar un registro que muestre toda la información, arreglar el sidebar para que quede sticky y no se vaya con el scroll, y que los contadores del sidebar se muestren con datos reales.",
+  "artboards": [
+    {
+      "file": "01-sticky-rail-centered-modal.html",
+      "title": "Riel lateral sticky + modal centrado + form en 2 columnas",
+      "tradeoff": "El detalle tapa el listado pero es familiar y simple; el form en 2 columnas reduce a la mitad la altura sin apretar los campos.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-drawer-detail-dense-form.html",
+      "title": "Drawer de detalle a la derecha + form en 3 columnas",
+      "tradeoff": "El detalle convive con la tabla y permite comparar registros, pero el drawer come 460px del ancho y el form de 3 columnas es más denso de leer en pantallas chicas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-mobile-sheet-and-live-badges.html",
+      "title": "Mobile-first: barra inferior con contadores + hoja de detalle a pantalla completa",
+      "tradeoff": "En mobile el riel se convierte en barra inferior con los mismos contadores en vivo y el detalle es una hoja completa; en desktop repite el riel sticky. Gana espacio vertical en pantallas chicas a costa de dos layouts que mantener.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

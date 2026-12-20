@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "id": "29ee07345868",
+      "file": "01-sticky-rail-centered-modal.html",
+      "selector": "body > div:nth-of-type(1) > main",
+      "excerpt": "OPERACIÓN · 22 REGISTROS CAFETERÍAS NUEVA CAFETERÍA 22 CAFETERÍAS 18 activas · 2 en borrador · 2 suspendidas 18 ACTIVAS 82 % del total · abiertas al público 4 MEMBRESÍAS DE STAFF en 1 cafetería · 1 owner, 1 manager, 1 staff 154 ÍTEMS DE MENÚ 7 por cafetería en promedio · 2 categorías DATOS DEL SCRAP",
+      "instruction": "quiero que toda la pagina tome de referencia com esta construido este dashboard y rediseñes todo pero usando nuestro design",
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-20T01:56:37.793Z",
+      "startedAt": "2026-12-20T01:57:01.783Z",
+      "implementedAt": null,
+      "note": "Empiezo el rediseño del panel admin con la construcción del artboard 01: cabecera de página, cards de estadísticas, barra de controles y tabla con iconos, como piezas compartidas."
+    }
+  ]
+}
