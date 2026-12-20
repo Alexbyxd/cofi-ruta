@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { OAUTH_RESULT_STORAGE_KEY } from '@/lib/google-oauth-popup';
+import { OAUTH_RESULT_STORAGE_KEY } from '@/lib/auth/google-oauth-popup';
 
 /**
  * Página de callback para autenticación OAuth (popup mode)

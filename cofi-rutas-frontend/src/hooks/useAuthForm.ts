@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { z } from 'zod';
-import { loginFormSchema, registerFormSchema } from '@/lib/auth-validation';
+import { loginFormSchema, registerFormSchema } from '@/lib/auth/auth-validation';
 import { useAuth, GoogleEmailMismatchError } from '@/hooks/useAuth';
 import type {
   AuthMode,

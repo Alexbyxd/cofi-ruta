@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
-import { CafesService } from '../../src/cafes/cafes.service';
+import { CafesService } from '../../src/catalog/catalog.service';
 import { DomainException } from '../../src/common/errors/domain.exception';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { createTestPrisma, truncateAll, uniqueSuffix } from './helpers';

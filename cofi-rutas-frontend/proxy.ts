@@ -1,7 +1,7 @@
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import type { BetterAuthUser } from "@/lib/auth-client";
+import type { BetterAuthUser } from "@/lib/auth/auth-client";
 
 /**
  * Next.js Proxy (the Next 16 replacement for the deprecated `middleware`

@@ -8,15 +8,15 @@ import {
   getSession,
   linkSocial,
   listAccounts,
-} from "@/lib/auth-client";
+} from "@/lib/auth/auth-client";
 import {
   openGooglePopup,
   waitForGooglePopup,
-} from "@/lib/google-oauth-popup";
+} from "@/lib/auth/google-oauth-popup";
 import { useRouter, usePathname } from "next/navigation";
 import { useCallback } from "react";
 import { useIsMounted } from "@/hooks/useIsMounted";
-import type { BetterAuthUser, BetterAuthSession } from "@/lib/auth-client";
+import type { BetterAuthUser, BetterAuthSession } from "@/lib/auth/auth-client";
 
 /**
  * Thrown when the Google account chosen during linking has a different email
