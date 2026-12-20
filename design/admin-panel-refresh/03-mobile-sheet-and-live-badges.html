@@ -39,6 +39,20 @@
   .eyebrow { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0; }
   h1 { font-family: var(--display); font-weight: 900; font-size: 22px; text-transform: uppercase; margin: 3px 0 10px; line-height: 1; display: flex; align-items: center; gap: 8px; }
   h1 svg { width: 20px; height: 20px; }
+  /* STAT CARDS (misma construccion del main de 01) */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat { display: flex; align-items: flex-start; gap: 8px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 8px 10px; }
+  .stat-icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); }
+  .stat-icon svg { width: 15px; height: 15px; }
+  .stat-value { font-family: var(--display); font-weight: 900; font-size: 18px; line-height: 1; }
+  .stat-label { font-family: var(--display); font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 2px 0 0; }
+  .stat-meta { margin: 3px 0 0; font-size: 9.5px; line-height: 1.3; color: var(--on-surface-variant); }
+  .stat-bar { display: flex; gap: 2px; height: 6px; margin-top: 5px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); }
+  .stat-bar span { display: block; height: 100%; }
+  .tone-gold { background: var(--gold); }
+  .tone-leaf { background: var(--leaf); color: #fff; }
+  .tone-terra { background: var(--terracotta); color: #fff; }
+  .tone-frappe { background: var(--frappe); }
   table { width: 100%; border-collapse: collapse; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); overflow: hidden; }
   thead th { background: var(--gold); font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: left; padding: 7px 10px; border-bottom: 3px solid var(--ink); }
   thead th .th-in { display: inline-flex; align-items: center; gap: 5px; }
@@ -65,6 +79,12 @@
   .phone-top { padding: 12px 14px 10px; border-bottom: 3px solid var(--ink); background: var(--card); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .phone-top h2 { font-family: var(--display); font-weight: 900; font-size: 16px; text-transform: uppercase; margin: 0; }
   .phone-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .p-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 0; }
+  .p-stats .stat { padding: 7px 9px; gap: 7px; box-shadow: 2px 2px 0 0 var(--ink); }
+  .p-stats .stat-icon { width: 26px; height: 26px; }
+  .p-stats .stat-icon svg { width: 13px; height: 13px; }
+  .p-stats .stat-value { font-size: 17px; }
+  .p-stats .stat-meta { display: none; }
   .card { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 11px; cursor: pointer; font-family: var(--body); color: var(--ink); }
   .card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
   .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
@@ -135,6 +155,28 @@
       <div class="desk-main">
         <p class="eyebrow">Operación · 22 registros</p>
         <h1><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</h1>
+        <section class="stats" aria-label="Estadísticas de cafeterías">
+          <div class="stat">
+            <span class="stat-icon tone-gold" data-ico="coffee" aria-hidden="true"></span>
+            <div><p class="stat-value">22</p><p class="stat-label">Cafeterías</p><p class="stat-meta">18 activas · 2 borrador · 2 suspendidas</p>
+              <div class="stat-bar" role="img" aria-label="18 activas, 2 en borrador, 2 suspendidas"><span style="width:81.8%;background:var(--leaf)"></span><span style="width:9.1%;background:var(--gold)"></span><span style="width:9.1%;background:var(--ink)"></span></div>
+            </div>
+          </div>
+          <div class="stat">
+            <span class="stat-icon tone-leaf" data-ico="check" aria-hidden="true"></span>
+            <div><p class="stat-value">18</p><p class="stat-label">Activas</p><p class="stat-meta">82 % del total</p>
+              <div class="stat-bar" role="img" aria-label="82 % activas"><span style="width:82%;background:var(--leaf)"></span></div>
+            </div>
+          </div>
+          <div class="stat">
+            <span class="stat-icon tone-terra" data-ico="badge" aria-hidden="true"></span>
+            <div><p class="stat-value">4</p><p class="stat-label">Staff</p><p class="stat-meta">1 owner · 1 manager · 1 staff</p></div>
+          </div>
+          <div class="stat">
+            <span class="stat-icon tone-frappe" data-ico="list" aria-hidden="true"></span>
+            <div><p class="stat-value">154</p><p class="stat-label">Ítems de menú</p><p class="stat-meta">7 por cafetería</p></div>
+          </div>
+        </section>
         <table>
           <thead><tr>
             <th><span class="th-in"><span data-ico="coffee" aria-hidden="true"></span>Nombre</span></th>
@@ -154,6 +196,12 @@
         <div><p class="eyebrow">Operación</p><h2>Cafeterías</h2></div>
         <button class="icon-btn" type="button" aria-label="Nueva cafetería" onclick="openForm()"><span data-ico="plus" aria-hidden="true"></span></button>
       </div>
+      <section class="p-stats" aria-label="Estadísticas de cafeterías">
+        <div class="stat"><span class="stat-icon tone-gold" data-ico="coffee" aria-hidden="true"></span><div><p class="stat-value">22</p><p class="stat-label">Cafeterías</p></div></div>
+        <div class="stat"><span class="stat-icon tone-leaf" data-ico="check" aria-hidden="true"></span><div><p class="stat-value">18</p><p class="stat-label">Activas</p></div></div>
+        <div class="stat"><span class="stat-icon tone-terra" data-ico="badge" aria-hidden="true"></span><div><p class="stat-value">4</p><p class="stat-label">Staff</p></div></div>
+        <div class="stat"><span class="stat-icon tone-frappe" data-ico="list" aria-hidden="true"></span><div><p class="stat-value">154</p><p class="stat-label">Menú</p></div></div>
+      </section>
       <div class="phone-body" id="phone-cards"></div>
       <nav class="bottom-nav" aria-label="Secciones">
         <button class="tab" type="button" aria-current="page"><span data-ico="coffee" aria-hidden="true"></span>Cafés<span class="badge" data-count="shops">22</span></button>
