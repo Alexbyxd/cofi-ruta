@@ -78,13 +78,13 @@ Errores (`DomainException`, mismo formato que `merchants`): `404 COFFEE_SHOP_NOT
 
 | ID | Specs | Ruta | Alcance | Commit |
 |----|-------|------|---------|--------|
-| T1 | S1, S2, S4, S5 | `cofi-ruta-backend/src/coffee-shops/`, `app.module.ts` | Módulo, controller, service, DTOs Zod y errores de dominio: listado con scoping de OWNER, detalle, alta, edición y estado. | _pendiente_ |
-| T2 | S2 | `cofi-ruta-backend/src/coffee-shops/` | Horarios (PUT del set), categorías y CRUD de menú con baja lógica. | _pendiente_ |
-| T3 | S4, S5 | `cofi-ruta-backend/src/coffee-shops/*.spec.ts`, `test/db/coffee-shops.spec.ts` | Specs unitarios y de DB con la matriz de roles (SUPERADMIN, OWNER propio, OWNER ajeno, MANAGER, STAFF, USER). | _pendiente_ |
-| T4 | S7 | `cofi-rutas-frontend/src/services/coffee-shops.service.ts`, `src/types/coffee-shops.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | _pendiente_ |
-| T5 | S1, S4, S6, S7 | `app/admin/coffee-shops/page.tsx`, `src/components/dashboard/` | Listado con búsqueda, filtro por estado, paginación y alta; ítem CoffeeShops del sidebar a `/admin/coffee-shops`. | _pendiente_ |
-| T6 | S2, S3, S5, S6, S7 | `app/admin/coffee-shops/[id]/page.tsx`, `src/components/dashboard/` | Ficha: datos base, horarios, menú y staff, con modal de confirmación para suspender. | _pendiente_ |
-| T7 | S4, S5 | — | Matriz de roles por HTTP real y verificación de punta a punta. | _pendiente_ |
+| T1 | S1, S2, S4, S5 | `cofi-ruta-backend/src/coffee-shops/`, `app.module.ts` | Módulo, controller, service, DTOs Zod y errores de dominio: listado con scoping de OWNER, detalle, alta, edición y estado. | `8bb7ead` |
+| T2 | S2 | `cofi-ruta-backend/src/coffee-shops/` | Horarios (PUT del set), categorías y CRUD de menú con baja lógica. | `8bb7ead` |
+| T3 | S4, S5 | `cofi-ruta-backend/src/coffee-shops/*.spec.ts`, `test/db/coffee-shops.spec.ts` | Specs unitarios y de DB con la matriz de roles (SUPERADMIN, OWNER propio, OWNER ajeno, MANAGER, STAFF, USER). | `8bb7ead` |
+| T4 | S7 | `cofi-rutas-frontend/src/services/coffee-shops.service.ts`, `src/types/coffee-shops.ts` | Cliente HTTP con `credentials: 'include'`, esquemas Zod y tipos. | `3f472ec` |
+| T5 | S1, S4, S6, S7 | `app/admin/coffee-shops/page.tsx`, `src/components/dashboard/` | Listado con búsqueda, filtro por estado, paginación y alta; ítem CoffeeShops del sidebar a `/admin/coffee-shops`. | `3f472ec` |
+| T6 | S2, S3, S5, S6, S7 | `app/admin/coffee-shops/[id]/page.tsx`, `src/components/dashboard/` | Ficha: datos base, horarios, menú y staff, con modal de confirmación para suspender. | `3f472ec` |
+| T7 | S4, S5 | — | Matriz de roles por HTTP real y verificación de punta a punta. | ver L5 |
 
 ## Fuera de alcance
 
@@ -128,3 +128,29 @@ y sobre el compose.yml si queiro que sea permanente porque me consumiran mucha r
 - No existe ningún endpoint de administración de cafeterías: `cafes` es lectura pública.
 - El sidebar del panel es `src/components/dashboard/SuperadminSidebar.tsx`; sus `NAV_ITEMS`
   apuntan a `/dashboard/*` salvo `Users`, que ya se reapuntó a `/admin/users`.
+
+### L4 (evidencia de ejecución, 2026-12-20)
+
+- Backend: `pnpm test:unit` de `src/coffee-shops` 84/84; `test:db` de `test/db/coffee-shops.spec.ts`
+  17/17 (con `DATABASE_URL_TEST` derivado: el `.env.test` del contenedor apunta a
+  `localhost:5432/cofi_rutas_v2_test`, que desde el contenedor no existe); `pnpm lint` 0 errores.
+- Frontend: `pnpm test` 96/96 en 16 archivos, `tsc --noEmit` limpio, `pnpm lint` 0 errores (30
+  warnings preexistentes).
+- **Trampa del dev server**: el `nest --watch` del contenedor no recargó el módulo nuevo; las rutas
+  dieron 404 hasta reiniciar `cofi_backend`. Si un endpoint recién creado devuelve 404, reiniciar el
+  contenedor antes de dudar del código.
+- Matriz por HTTP real (`TEST_USER_PASSWORD` del dueño): `GET /admin/coffee-shops` 200 para
+  SUPERADMIN (22 cafeterías) y 200 para OWNER (1, la suya); 403 para MANAGER, STAFF y USER.
+  `GET /admin/categories` 200 para SUPERADMIN y OWNER.
+- Scoping y reglas, en vivo: OWNER sobre su cafetería 200; OWNER sobre una ajena
+  `403 COFFEE_SHOP_FORBIDDEN`; OWNER mandando `status` `403 STATUS_REQUIRES_SUPERADMIN`; OWNER
+  creando `403`.
+- Mutaciones sobre una cafetería temporal del SUPERADMIN (borrada después de la base): alta 201;
+  `PUT` de horarios con lunes y sábado devuelve el set; `dayOfWeek: 9` → `400` con
+  `field: hours.0.dayOfWeek`; ítem de menú 201, duplicado `409 MENU_ITEM_NAME_TAKEN`, `PATCH` de
+  precio/`isFeatured`, `DELETE` deja `archivedAt` y desaparece del menú del detalle; `status`
+  SUSPENDED; slug repetido `409 COFFEE_SHOP_SLUG_TAKEN`.
+- Frontend: `/admin/coffee-shops` y `/admin/coffee-shops/:id` 200 con la cookie del superadmin;
+  307 a `/login` sin cookie.
+- Limpieza: la cafetería temporal se borró con SQL (no hay `DELETE` por contrato); el listado volvió
+  a 22.
