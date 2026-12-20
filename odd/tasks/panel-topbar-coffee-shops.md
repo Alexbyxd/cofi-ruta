@@ -59,11 +59,11 @@ real. Los modales de alta/edición y de suspensión ya existentes se mantienen.
 
 | ID | Specs | Ruta | Alcance | Commit |
 |----|-------|------|---------|--------|
-| T1 | S4 | `cofi-ruta-backend/src/coffee-shops/`, `test/db/` | `counts` en el listado, respetando el scoping de OWNER, con tests. | _pendiente_ |
-| T2 | S1, S5 | `cofi-rutas-frontend/src/components/admin/layout/`, `app/admin/**` | `AdminTopBar` con pills (activa por pathname) y retiro del riel lateral en las 4 pantallas. | _pendiente_ |
-| T3 | S2, S4, S5 | `components/admin/coffee-shops/`, `src/types/`, `src/services/` | Cabecera, stat cards con desglose, controles con iconos, tabla con iconos y paginación. | _pendiente_ |
-| T4 | S3 | `components/admin/coffee-shops/` | Modal de ficha con acciones Editar y Suspender. | _pendiente_ |
-| T5 | S1-S4 | — | Tests, `tsc`, lint, smoke HTTP por rol y captura del resultado. | _pendiente_ |
+| T1 | S4 | `cofi-ruta-backend/src/coffee-shops/`, `test/db/` | `counts` en el listado, respetando el scoping de OWNER, con tests. | `3fa37a8` |
+| T2 | S1, S5 | `cofi-rutas-frontend/src/components/admin/layout/`, `app/admin/**` | `AdminTopBar` con pills (activa por pathname) y retiro del riel lateral en las 4 pantallas. | `ec1c6c3` |
+| T3 | S2, S4, S5 | `components/admin/coffee-shops/`, `src/types/`, `src/services/` | Cabecera, stat cards con desglose, controles con iconos, tabla con iconos y paginación. | `ec1c6c3` |
+| T4 | S3 | `components/admin/coffee-shops/` | Modal de ficha con acciones Editar y Suspender. | `ec1c6c3` |
+| T5 | S1-S4 | — | Tests, `tsc`, lint, smoke HTTP por rol y captura del resultado. | ver L3 |
 
 ## Log
 
@@ -81,3 +81,24 @@ alcance: "Sí: barra superior en todo el panel + pantalla de cafeterías".
 - Existentes que se reutilizan: `CoffeeShopFormModal` (alta/edición), `SuspendCoffeeShopModal`,
   `CoffeeShopsListTable`, `CoffeeShopSearchBox`, `CoffeeShopStatusFilterChips`,
   `CoffeeShopsPagination`, `coffee-shops.service.ts`, tipos Zod.
+
+### L3 (evidencia de ejecución, 2026-12-20)
+
+- Backend: `test:unit` de `src/coffee-shops` 86/86 y `test:db` de `coffee-shops.spec.ts` 19/19;
+  `pnpm lint` 0 errores.
+- Frontend: `pnpm test` 19 archivos / 115 tests, `tsc --noEmit` limpio, `pnpm lint` 0 errores (30
+  warnings preexistentes).
+- Smoke HTTP real: `GET /api/v1/admin/coffee-shops` con SUPERADMIN devuelve
+  `counts: { total: 22, active: 22, draft: 0, suspended: 0 }`; con `?status=SUSPENDED` los counts no
+  cambian (siguen 22/22/0/0) aunque `total` filtrado sea 0; el OWNER recibe `counts.total: 1` (solo
+  su cafetería). `/admin/coffee-shops` responde 200 con la cookie del superadmin y 307 a `/login`
+  sin cookie.
+- Se borraron los tres componentes del riel que quedaron sin uso (`SuperadminSidebar`,
+  `SuperadminHeader`, `AdminBottomNav`): los workers no pueden borrar archivos, lo hizo el padre.
+- Las stat cards muestran Cafeterías y Activas (lo que `counts` alimenta). Membresías de staff e
+  Ítems de menú no se renderizaron porque la API no expone esos totales; no se inventaron números ni
+  endpoints. La celda Menú de la tabla muestra `—` cuando la fila no trae `menuCount`.
+- `CoffeeShopFormModal` ganó modo edición; la ficha del modal pide `GET /admin/coffee-shops/:id` para
+  teléfono y menú.
+- El click en una fila abre la ficha en modal en lugar de navegar a `/admin/coffee-shops/[id]`; la
+  ruta de detalle sigue funcionando con la barra superior.

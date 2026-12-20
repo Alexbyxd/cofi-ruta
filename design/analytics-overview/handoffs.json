@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-cafeterias.html",
+  "handoffs": {
+    "02-cafeterias.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-20T02:20:14.280Z",
+      "startedAt": "2026-12-20T02:21:33.172Z",
+      "implementedAt": "2026-12-20T02:42:30.431Z",
+      "note": "Implementado en feat/panel-topbar-coffee-shops: AdminTopBar (barra superior con pills) en todo el panel y /admin/coffee-shops con stats desde counts, tabla con iconos y modal de ficha. Falta PR.",
+      "previewUrl": "http://localhost:3000/admin/coffee-shops"
+    }
+  }
+}
