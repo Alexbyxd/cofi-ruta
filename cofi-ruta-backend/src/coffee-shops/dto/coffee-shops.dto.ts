@@ -71,6 +71,7 @@ export const createCoffeeShopSchema = z
   .object({
     name: nameSchema,
     slug: slugSchema,
+    coverUrl: optionalText(500),
     description: optionalText(5000),
     address: addressSchema,
     neighborhood: optionalText(120),
@@ -89,6 +90,7 @@ export const updateCoffeeShopSchema = z
   .object({
     name: nameSchema.optional(),
     slug: slugSchema.optional(),
+    coverUrl: optionalText(500),
     description: optionalText(5000),
     address: addressSchema.optional(),
     neighborhood: optionalText(120),

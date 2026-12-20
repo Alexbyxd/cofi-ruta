@@ -28,6 +28,7 @@ const shopRowSelect = {
   id: true,
   name: true,
   slug: true,
+  coverUrl: true,
   address: true,
   neighborhood: true,
   status: true,
@@ -165,6 +166,7 @@ function toShopRow(shop: ShopRowRecord) {
     id: shop.id,
     name: shop.name,
     slug: shop.slug,
+    coverUrl: shop.coverUrl,
     address: shop.address,
     neighborhood: shop.neighborhood,
     status: shop.status,
@@ -278,6 +280,7 @@ export class CoffeeShopsService {
           address: dto.address,
           latitude: dto.latitude.toFixed(6),
           longitude: dto.longitude.toFixed(6),
+          ...(dto.coverUrl !== undefined ? { coverUrl: dto.coverUrl } : {}),
           ...(dto.description !== undefined
             ? { description: dto.description }
             : {}),
@@ -321,6 +324,7 @@ export class CoffeeShopsService {
         data: {
           ...(dto.name !== undefined ? { name: dto.name } : {}),
           ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
+          ...(dto.coverUrl !== undefined ? { coverUrl: dto.coverUrl } : {}),
           ...(dto.description !== undefined
             ? { description: dto.description }
             : {}),

@@ -1,8 +1,14 @@
+import { BadRequestException } from '@nestjs/common';
 import { PrismaClient, type MerchantRole, type Role } from '@prisma/client';
 import { Pool } from 'pg';
 import { CoffeeShopsService } from '../../src/coffee-shops/coffee-shops.service';
 import { DomainException } from '../../src/common/errors/domain.exception';
+import { ZodValidationPipe } from '../../src/common/pipes/zod-validation.pipe';
 import { PrismaService } from '../../src/prisma/prisma.service';
+import {
+  createCoffeeShopSchema,
+  updateCoffeeShopSchema,
+} from '../../src/coffee-shops/dto/coffee-shops.dto';
 import { createTestPrisma, truncateAll, uniqueSuffix } from './helpers';
 
 interface DomainErrorBody {
@@ -26,9 +32,26 @@ function bodyOf(error: DomainException): DomainErrorBody {
   return error.getResponse() as DomainErrorBody;
 }
 
+function errorsOf(run: () => unknown): { field: string; message: string }[] {
+  try {
+    run();
+  } catch (error) {
+    expect(error).toBeInstanceOf(BadRequestException);
+    const response = (error as BadRequestException).getResponse() as {
+      statusCode: number;
+      errors: { field: string; message: string }[];
+    };
+    expect(response.statusCode).toBe(400);
+    return response.errors;
+  }
+
+  throw new Error('se esperaba un 400 de validación');
+}
+
 interface ShopOverrides {
   name?: string;
   slug?: string;
+  coverUrl?: string | null;
   description?: string | null;
   address?: string;
   neighborhood?: string | null;
@@ -79,6 +102,9 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       data: {
         name: overrides.name ?? `Café ${suffix}`,
         slug: overrides.slug ?? `cafe-${suffix}`,
+        ...(overrides.coverUrl !== undefined
+          ? { coverUrl: overrides.coverUrl }
+          : {}),
         description: overrides.description ?? 'Descripción de prueba',
         address: overrides.address ?? 'Calle de prueba 123',
         neighborhood: overrides.neighborhood ?? 'Centro',
@@ -149,6 +175,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         'id',
         'name',
         'slug',
+        'coverUrl',
         'address',
         'neighborhood',
         'status',
@@ -718,6 +745,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
           slug: 'nueva-cafeteria',
           address: 'Calle Principal 10',
           neighborhood: null,
+          coverUrl: null,
           status: 'DRAFT',
           latitude: '-17.961234',
           longitude: '-67.115678',
@@ -742,6 +770,106 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         description: 'Abierta',
       });
       expect(active.status).toBe('ACTIVE');
+    });
+
+    it('saves coverUrl on create, returns it in list and detail, updates and clears it (S10)', async () => {
+      const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
+      const coverUrl = 'https://cdn.cofi.test/portada.jpg';
+
+      const created = await service.create({
+        name: 'Con Portada',
+        slug: `con-portada-${uniqueSuffix()}`,
+        address: 'Calle 1',
+        latitude: -17.96,
+        longitude: -67.11,
+        coverUrl,
+      });
+
+      expect(created.coverUrl).toBe(coverUrl);
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBe(coverUrl);
+
+      const detail = await service.getById(
+        created.id,
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(detail.coverUrl).toBe(coverUrl);
+
+      const listed = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(listed.data).toHaveLength(1);
+      expect(listed.data[0].coverUrl).toBe(coverUrl);
+
+      const newCover = 'https://cdn.cofi.test/otra-portada.jpg';
+      const updated = await service.update(
+        created.id,
+        { coverUrl: newCover },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(updated.coverUrl).toBe(newCover);
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBe(newCover);
+
+      const cleared = await service.update(
+        created.id,
+        { coverUrl: null },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(cleared.coverUrl).toBeNull();
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBeNull();
+
+      const listedAfterClear = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(listedAfterClear.data[0].coverUrl).toBeNull();
+    });
+
+    it('rejects a coverUrl over 500 characters with a 400 field error and saves nothing (S10)', async () => {
+      const tooLong = 'a'.repeat(501);
+
+      const createErrors = errorsOf(() =>
+        new ZodValidationPipe(createCoffeeShopSchema).transform({
+          name: 'Portada Larga',
+          slug: 'portada-larga',
+          address: 'Calle 1',
+          latitude: -17.96,
+          longitude: -67.11,
+          coverUrl: tooLong,
+        }),
+      );
+      expect(createErrors.map((issue) => issue.field)).toContain('coverUrl');
+      await expect(prisma.coffeeShop.count()).resolves.toBe(0);
+
+      const created = await createShopFixture({ slug: 'portada-ok' });
+      const updateErrors = errorsOf(() =>
+        new ZodValidationPipe(updateCoffeeShopSchema).transform({
+          coverUrl: tooLong,
+        }),
+      );
+      expect(updateErrors.map((issue) => issue.field)).toContain('coverUrl');
+
+      const persisted = await prisma.coffeeShop.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(persisted.coverUrl).toBeNull();
     });
 
     it('maps a duplicate slug to 409 COFFEE_SHOP_SLUG_TAKEN on create and update', async () => {
