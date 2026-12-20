@@ -36,6 +36,30 @@
       "sentAt": "2026-12-20T02:13:36.835Z",
       "resolvedAt": "2026-12-20T02:14:54.511Z",
       "resolution": "02: faltaban las reglas CSS que dimensionan cada SVG (por eso no se veían los iconos en filas y chips); agregué 16 reglas por contexto y sumé iconos en el desglose de las 4 stat cards (check/edit/ban, arrow-up/store, shield/users/badge, coffee/list), en el eyebrow, en la cabecera Acciones, en la paginación y en el botón Cerrar del modal."
+    },
+    {
+      "id": "occmpr9a",
+      "file": "02-cafeterias.html",
+      "selector": "body > div:nth-of-type(1) > header > nav > a:nth-of-type(2)",
+      "excerpt": "CAFETERÍAS",
+      "comment": "el de usuarios es primero luego cafes",
+      "createdAt": "2026-12-20T02:17:31.088Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T02:18:02.742Z",
+      "resolvedAt": "2026-12-20T02:19:30.395Z",
+      "resolution": "02: pills reordenadas a Resumen · Usuarios · Cafeterías · Reseñas · Menú (Cafeterías sigue activa). 03: faltaban las reglas CSS de tamaño de los SVG (los iconos no se veían); agregué 15 reglas por contexto, iconos en el desglose de las 4 stat cards, en el eyebrow, en la cabecera Acciones, en la paginación, en el botón Cerrar y definí el icono badge que se usaba en el modal sin existir."
+    },
+    {
+      "id": "m5if5d31",
+      "file": "03-usuarios.html",
+      "selector": "body > div:nth-of-type(1)",
+      "excerpt": "COFIRUTAS PANEL RESUMEN CAFETERÍAS USUARIOS RESEÑAS MENÚ ⌘K AB OPERACIÓN · 8 CUENTAS USUARIOS NUEVO USUARIO 8 CUENTAS 2 superadmin · 6 usuario 2 SUPERADMINS 25 % de las cuentas · acceso total 8 ACTIVAS 100 % pueden iniciar sesión 0 INACTIVAS ninguna cuenta bloqueada TODOS SUPERADMIN USUARIO INACTIVO",
+      "comment": "implementa mas iconos",
+      "createdAt": "2026-12-20T02:17:42.889Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T02:18:02.742Z",
+      "resolvedAt": "2026-12-20T02:19:30.395Z",
+      "resolution": "02: pills reordenadas a Resumen · Usuarios · Cafeterías · Reseñas · Menú (Cafeterías sigue activa). 03: faltaban las reglas CSS de tamaño de los SVG (los iconos no se veían); agregué 15 reglas por contexto, iconos en el desglose de las 4 stat cards, en el eyebrow, en la cabecera Acciones, en la paginación, en el botón Cerrar y definí el icono badge que se usaba en el modal sin existir."
     }
   ]
 }
