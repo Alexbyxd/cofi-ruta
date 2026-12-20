@@ -1,0 +1,27 @@
+{
+  "title": "Panel analítico CofiRutas — adaptación de la referencia al design Coffee-Brutalism",
+  "brief": "Tomar la imagen de referencia del dashboard de analítica de podcasts (top bar con pills y buscador, hero destacado, gráfico de retención con tooltip, columna de KPIs con matriz de puntos, tabla de últimos episodios con mini barras, gráfico de barras apiladas por mes y ranking por país) y adaptarla a CofiRutas con los tokens de design/system.md. Sobre esa misma dirección se generan las pantallas de cafeterías y usuarios.",
+  "artboards": [
+    {
+      "file": "01-analytics-overview.html",
+      "title": "Resumen analítico con la estructura de la referencia en Coffee-Brutalism",
+      "tradeoff": "Mantiene la composición densa de la referencia (tres columnas, dos filas, tarjetas con muchas métricas) y la traduce a bordes de 3px, sombras duras y la paleta crema/oro/terracota/verde; las métricas fuertes (retorno, visitas) son datos de muestra porque todavía no existen visitas verificadas ni reseñas en la base.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-cafeterias.html",
+      "title": "Cafeterías: top bar con pills, stats con desglose, tabla con iconos y ficha en modal",
+      "tradeoff": "Reemplaza el riel lateral por la top bar de pills de la dirección; gana ancho para la tabla y las stats, pero la navegación depende de una barra superior en vez de un menú siempre visible a la izquierda.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-usuarios.html",
+      "title": "Usuarios: misma construcción con cards de rol y estado y ficha en modal",
+      "tradeoff": "Consistente con cafeterías (mismas piezas, mismos tokens); la tabla de cuentas tiene menos columnas, así que el espacio sobrante queda en el ancho de la cuenta en lugar de métricas adicionales.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

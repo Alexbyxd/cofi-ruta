@@ -79,10 +79,12 @@ export const coffeeShopRowSchema = z.object({
   slug: z.string(),
   address: z.string(),
   neighborhood: z.string().nullable().optional(),
+  coverUrl: z.string().nullable().optional(),
   status: coffeeShopStatusSchema,
   latitude: decimalValueSchema,
   longitude: decimalValueSchema,
   staffCount: z.number(),
+  menuCount: z.number().optional(),
   createdAt: z.string(),
 });
 
@@ -114,11 +116,23 @@ export const coffeeShopDetailSchema = coffeeShopRowSchema.extend({
 
 export type CoffeeShopDetail = z.infer<typeof coffeeShopDetailSchema>;
 
+export const coffeeShopCountsSchema = z.object({
+  total: z.number(),
+  active: z.number(),
+  draft: z.number(),
+  suspended: z.number(),
+  staff: z.number(),
+  menuItems: z.number(),
+});
+
+export type CoffeeShopCounts = z.infer<typeof coffeeShopCountsSchema>;
+
 export const coffeeShopsListResponseSchema = z.object({
   data: z.array(coffeeShopRowSchema),
   total: z.number(),
   page: z.number(),
   limit: z.number(),
+  counts: coffeeShopCountsSchema,
 });
 
 export type CoffeeShopsListResponse = z.infer<
@@ -142,6 +156,18 @@ export type CategoriesListResponse = z.infer<
 >;
 
 const optionalText = z.string().trim().optional();
+
+const optionalUrl = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim() : value),
+  z
+    .string()
+    .max(500, 'La URL de portada no puede superar los 500 caracteres')
+    .refine(
+      (value) => value === '' || z.url().safeParse(value).success,
+      'Ingresá una URL de portada válida',
+    )
+    .optional(),
+);
 
 const slugSchema = z
   .string()
@@ -173,6 +199,7 @@ export const createCoffeeShopPayloadSchema = z.object({
   phone: optionalText,
   whatsapp: optionalText,
   instagram: optionalText,
+  coverUrl: optionalUrl,
   status: coffeeShopStatusSchema.optional(),
 });
 
@@ -195,6 +222,7 @@ export const updateCoffeeShopPayloadSchema = z.object({
   phone: optionalText,
   whatsapp: optionalText,
   instagram: optionalText,
+  coverUrl: optionalUrl,
   status: coffeeShopStatusSchema.optional(),
 });
 

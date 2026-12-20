@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Drawer de detalle + form de 3 columnas · Panel CofiRutas</title>
+<style>
+  :root {
+    --ink: #1A0F0A; --cream: #FAF4EC; --gold: #E59840; --mocha: #4A2E1B; --terracotta: #DE7C5A;
+    --terracotta-light: #FFDBCF; --leaf: #6B8E4E; --surface: #FFF8F0; --card: #FFFFFF;
+    --surface-container: #F3EDE5; --on-surface-variant: #524437;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+
+  .rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; background: var(--card); border-right: 3px solid var(--ink); display: flex; flex-direction: column; }
+  .rail-head { padding: 14px 14px 12px; border-bottom: 3px solid var(--ink); display: flex; align-items: center; gap: 8px; }
+  .mark { width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 8px; background: var(--gold); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 12px; box-shadow: 2px 2px 0 0 var(--ink); }
+  .rail-head strong { font-family: var(--display); font-weight: 900; font-size: 14px; text-transform: uppercase; }
+  .rail nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 2px solid transparent; border-radius: 8px; text-decoration: none; color: var(--ink); font-family: var(--display); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .nav-item:hover { background: var(--surface); border-color: var(--ink); }
+  .nav-item:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .nav-item[aria-current="page"] { background: var(--gold); border-color: var(--ink); box-shadow: 2px 2px 0 0 var(--ink); }
+  .count { min-width: 26px; text-align: center; padding: 1px 6px; border: 2px solid var(--ink); border-radius: 9999px; background: var(--card); font-size: 10px; font-weight: 700; }
+  .count-zero { background: var(--surface-container); color: var(--on-surface-variant); border-color: transparent; }
+  .rail-foot { padding: 10px 14px; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); font-size: 10px; color: var(--on-surface-variant); }
+
+  main { padding: 22px 26px 60px; min-width: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+  .eyebrow { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0; }
+  h1 { font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; margin: 3px 0 0; line-height: 1; display: flex; align-items: center; gap: 8px; }
+  h1 svg { width: 22px; height: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 12px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); transition: transform .1s ease, box-shadow .1s ease; }
+  .btn svg { width: 13px; height: 13px; flex: none; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn-primary { background: var(--gold); }
+  .btn-accent { background: var(--terracotta); color: #fff; }
+  .search { flex: 1; max-width: 320px; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 11px; font-family: var(--body); font-size: 13px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .search:focus { outline: none; box-shadow: 4px 4px 0 0 var(--gold); }
+  .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+
+  /* STAT CARDS (misma construccion del main de 01) */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat { display: flex; align-items: flex-start; gap: 10px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 12px; }
+  .stat-icon { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); }
+  .stat-icon svg { width: 18px; height: 18px; }
+  .stat-value { font-family: var(--display); font-weight: 900; font-size: 22px; line-height: 1; }
+  .stat-label { font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 2px 0 0; }
+  .stat-meta { margin: 4px 0 0; font-size: 10.5px; line-height: 1.35; color: var(--on-surface-variant); }
+  .stat-bar { display: flex; gap: 2px; height: 7px; margin-top: 6px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); }
+  .stat-bar span { display: block; height: 100%; }
+  .tone-gold { background: var(--gold); }
+  .tone-leaf { background: var(--leaf); color: #fff; }
+  .tone-terra { background: var(--terracotta); color: #fff; }
+  .tone-frappe { background: #D8B18A; }
+  .chip { display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 9999px; padding: 2px 9px; font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; box-shadow: 2px 2px 0 0 var(--ink); background: var(--card); }
+  .chip[aria-pressed="true"] { background: var(--gold); }
+  .chip-accent { background: var(--leaf); color: #fff; }
+  .chip-off { background: var(--surface-container); color: var(--on-surface-variant); box-shadow: none; }
+
+  .content { display: grid; grid-template-columns: minmax(0, 1fr) 0; gap: 20px; transition: grid-template-columns .16s ease; }
+  .content[data-drawer="open"] { grid-template-columns: minmax(0, 1fr) 460px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); overflow: hidden; }
+  thead th { background: var(--gold); font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: left; padding: 8px 10px; border-bottom: 3px solid var(--ink); }
+  thead .th-in { display: inline-flex; align-items: center; gap: 5px; }
+  thead .th-in svg { width: 12px; height: 12px; }
+  tbody td { padding: 8px 10px; border-bottom: 2px solid var(--ink); font-size: 12.5px; vertical-align: middle; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr[aria-selected="true"] { background: var(--terracotta-light); }
+  tbody tr:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .muted { color: var(--on-surface-variant); }
+  .cell-main { display: flex; align-items: center; gap: 9px; }
+  .tile { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); background: var(--gold); }
+  .tile svg { width: 14px; height: 14px; }
+  .cell-strong { font-weight: 700; }
+  .cell-sub { font-size: 10.5px; color: var(--on-surface-variant); }
+  .with-ico { display: inline-flex; align-items: center; gap: 5px; }
+  .with-ico svg { width: 12px; height: 12px; }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .icon-btn { width: 26px; height: 26px; display: grid; place-items: center; flex: none; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); cursor: pointer; }
+  .icon-btn svg { width: 13px; height: 13px; }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .icon-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .chip svg { width: 11px; height: 11px; }
+
+  /* DRAWER (detalle del registro) */
+  .drawer { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; background: var(--card);
+            border: 3px solid var(--ink); border-radius: 8px; box-shadow: 8px 8px 0 0 var(--ink); display: none; }
+  .content[data-drawer="open"] .drawer { display: block; }
+  .drawer-head { padding: 14px 16px; border-bottom: 3px solid var(--ink); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; position: sticky; top: 0; background: var(--card); }
+  .drawer h2 { font-family: var(--display); font-weight: 900; font-size: 18px; text-transform: uppercase; margin: 2px 0 0; line-height: 1.05; }
+  .icon-btn { width: 28px; height: 28px; flex: none; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); cursor: pointer; font-family: var(--display); font-weight: 900; font-size: 12px; }
+  .icon-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .drawer section { padding: 12px 16px; border-bottom: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+  .drawer h3 { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0 0 6px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 12.5px; }
+  .kv dt { color: var(--on-surface-variant); font-size: 11px; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .drawer-foot { padding: 12px 16px; display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--card); border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); }
+
+  /* FORM: grilla de 3 columnas, 820px */
+  .scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 40%, transparent); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 40; }
+  .scrim[data-open="true"] { display: flex; }
+  .form-modal { width: min(820px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 8px 8px 0 0 var(--ink); padding: 18px; }
+  .form-modal h2 { font-family: var(--display); font-weight: 900; font-size: 20px; text-transform: uppercase; margin: 2px 0 0; }
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin-top: 12px; }
+  .form-grid .span2 { grid-column: span 2; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .input { border: 3px solid var(--ink); border-radius: 8px; padding: 7px 9px; font-family: var(--body); font-size: 12.5px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .input:focus { outline: none; box-shadow: 4px 4px 0 0 var(--gold); }
+  .foot { display: flex; justify-content: space-between; gap: 10px; border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); margin-top: 14px; padding-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .content, .btn { transition: none; } .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail" aria-label="Navegación del panel">
+    <div class="rail-head"><span class="mark" aria-hidden="true">CR</span><strong>Panel</strong></div>
+    <nav aria-label="Secciones">
+      <a class="nav-item" href="#" aria-current="page">Cafeterías <span class="count" data-count="coffee-shops">22</span></a>
+      <a class="nav-item" href="#">Usuarios <span class="count" data-count="users">8</span></a>
+      <a class="nav-item" href="#">Staff <span class="count" data-count="staff">4</span></a>
+      <a class="nav-item" href="#">Menú <span class="count" data-count="menu">154</span></a>
+      <a class="nav-item" href="#">Reseñas <span class="count count-zero">0</span></a>
+      <a class="nav-item" href="#">Check-ins <span class="count count-zero">0</span></a>
+      <a class="nav-item" href="#">PIN diario <span class="count">—</span></a>
+    </nav>
+    <div class="rail-foot">Contadores desde la API · 12:04</div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div><p class="eyebrow">Operación · 22 registros</p><h1><span data-ico="coffee"></span>Cafeterías</h1></div>
+      <button class="btn btn-primary" type="button" onclick="openForm()"><span data-ico="plus"></span>Nueva cafetería</button>
+    </div>
+    <div class="controls">
+      <input class="search" type="search" placeholder="Buscar por nombre, slug o dirección" aria-label="Buscar cafeterías">
+      <span class="chip" aria-pressed="true">Todas</span>
+      <span class="chip" aria-pressed="false"><span data-ico="check"></span>Activas</span>
+      <span class="chip" aria-pressed="false"><span data-ico="pencil"></span>Borrador</span>
+      <span class="chip" aria-pressed="false"><span data-ico="ban"></span>Suspendidas</span>
+    </div>
+
+    <section class="stats" aria-label="Estadísticas de cafeterías">
+      <div class="stat">
+        <span class="stat-icon tone-gold" data-ico="coffee"></span>
+        <div>
+          <p class="stat-value">22</p>
+          <p class="stat-label">Cafeterías</p>
+          <p class="stat-meta">18 activas · 2 en borrador · 2 suspendidas</p>
+          <div class="stat-bar" role="img" aria-label="18 activas, 2 en borrador, 2 suspendidas">
+            <span style="width:81.8%;background:var(--leaf)"></span>
+            <span style="width:9.1%;background:var(--gold)"></span>
+            <span style="width:9.1%;background:var(--ink)"></span>
+          </div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-leaf" data-ico="check"></span>
+        <div>
+          <p class="stat-value">18</p>
+          <p class="stat-label">Activas</p>
+          <p class="stat-meta">82 % del total · abiertas al público</p>
+          <div class="stat-bar" role="img" aria-label="82 % activas"><span style="width:82%;background:var(--leaf)"></span></div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-terra" data-ico="badge"></span>
+        <div>
+          <p class="stat-value">4</p>
+          <p class="stat-label">Membresías de staff</p>
+          <p class="stat-meta">en 1 cafetería · 1 owner, 1 manager, 1 staff</p>
+          <div class="stat-bar" role="img" aria-label="4 membresías">
+            <span style="width:25%;background:var(--terracotta)"></span>
+            <span style="width:25%;background:var(--gold)"></span>
+            <span style="width:25%;background:#D8B18A"></span>
+            <span style="width:25%;background:var(--ink)"></span>
+          </div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-frappe" data-ico="list"></span>
+        <div>
+          <p class="stat-value">154</p>
+          <p class="stat-label">Ítems de menú</p>
+          <p class="stat-meta">7 por cafetería en promedio · 2 categorías</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="content" id="content" data-drawer="closed">
+      <table>
+        <thead><tr>
+          <th><span class="th-in"><span data-ico="coffee"></span>Nombre</span></th>
+          <th><span class="th-in"><span data-ico="pin"></span>Barrio</span></th>
+          <th><span class="th-in"><span data-ico="check"></span>Estado</span></th>
+          <th><span class="th-in"><span data-ico="badge"></span>Staff</span></th>
+          <th><span class="th-in"><span data-ico="list"></span>Menú</span></th>
+          <th style="text-align:right">Acciones</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" aria-label="Detalle de la cafetería">
+        <div class="drawer-head">
+          <div><p class="eyebrow">Ficha</p><h2 id="drawer-title">—</h2></div>
+          <button class="icon-btn" type="button" aria-label="Cerrar detalle" onclick="closeDrawer()">✕</button>
+        </div>
+        <section><h3>Datos base</h3><dl class="kv" id="drawer-base"></dl></section>
+        <section><h3>Ubicación</h3><dl class="kv" id="drawer-loc"></dl></section>
+        <section><h3>Operación</h3><dl class="kv" id="drawer-ops"></dl></section>
+        <div class="drawer-foot">
+          <button class="btn btn-accent" type="button">Suspender</button>
+          <button class="btn btn-primary" type="button" onclick="openForm()">Editar</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" data-open="false">
+  <section class="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <div class="drawer-head" style="padding:0 0 12px;border-bottom:3px solid var(--ink)">
+      <div><p class="eyebrow">Datos base</p><h2 id="form-title">Nueva cafetería</h2></div>
+      <button class="icon-btn" type="button" aria-label="Cerrar" onclick="closeForm()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field span2"><label for="g-name">Nombre</label><input class="input" id="g-name" value="Perfecto Coffee Lounge"></div>
+      <div class="field"><label for="g-slug">Slug</label><input class="input" id="g-slug" value="perfecto-coffee-lounge"></div>
+      <div class="field span2"><label for="g-address">Dirección</label><input class="input" id="g-address" value="Av. 6 de Agosto 1234"></div>
+      <div class="field"><label for="g-neigh">Barrio</label><input class="input" id="g-neigh" value="Centro"></div>
+      <div class="field"><label for="g-lat">Latitud</label><input class="input" id="g-lat" value="-17.966500"></div>
+      <div class="field"><label for="g-lng">Longitud</label><input class="input" id="g-lng" value="-67.114600"></div>
+      <div class="field"><label for="g-phone">Teléfono</label><input class="input" id="g-phone" value="2 525 1234"></div>
+      <div class="field"><label for="g-wa">WhatsApp</label><input class="input" id="g-wa" value="+591 71234567"></div>
+      <div class="field"><label for="g-ig">Instagram</label><input class="input" id="g-ig" value="@perfectocoffeelounge"></div>
+      <div class="field"><label for="g-status">Estado</label><input class="input" id="g-status" value="Activa" readonly></div>
+      <div class="field full"><label for="g-desc">Descripción</label><input class="input" id="g-desc" value="Café de especialidad con tostado propio y pastelería artesanal."></div>
+    </div>
+    <div class="foot">
+      <button class="btn" type="button" onclick="closeForm()">Cancelar</button>
+      <button class="btn btn-primary" type="button" onclick="closeForm()">Guardar cafetería</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const SHOPS = [
+    ["Perfecto Coffee Lounge", "perfecto-coffee-lounge", "Centro", "ACTIVE", 3, 18, "Av. 6 de Agosto 1234", "-17.966500", "-67.114600", "2 525 1234", "+591 71234567"],
+    ["Sweet Toffee", "sweet-toffee", "Centro", "ACTIVE", 0, 12, "Calle Bolívar 456", "-17.967100", "-67.115200", "2 525 2201", ""],
+    ["Coffee Break Oruro", "coffee-break-oruro", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 780", "-17.965800", "-67.114100", "", ""],
+    ["Café Alexander's Oruro", "cafe-alexanders-oruro", "Centro", "ACTIVE", 0, 14, "Calle Junín 910", "-17.966200", "-67.113800", "2 525 7788", ""],
+    ["Katurra Coffee", "katurra-coffee", "Centro", "ACTIVE", 0, 8, "Calle Iquique 220", "-17.967000", "-67.116000", "", ""],
+    ["Kusillo Café Lúdico", "kusillo-cafe-ludico", "Centro", "DRAFT", 0, 6, "Calle Sucre 1450", "-17.968400", "-67.112900", "2 525 3311", ""],
+    ["Café Roma", "cafe-roma", "Centro", "ACTIVE", 0, 11, "Calle Bolívar 1020", "-17.966900", "-67.113500", "", ""],
+    ["Estrella Pascualita", "estrella-pascualita", "Centro", "ACTIVE", 0, 7, "Calle Ayacucho 300", "-17.968100", "-67.115700", "", ""],
+    ["Asesino Cereal", "asesino-cereal", "Centro", "ACTIVE", 0, 10, "Potosí N.º 5536", "-17.966500", "-67.118000", "", ""],
+    ["Picasso Café Restaurante", "picasso-cafe-restaurante", "Centro", "SUSPENDED", 0, 15, "Calle Brasil 340", "-17.969000", "-67.112000", "", ""],
+    ["Altura Espresso Bar", "altura-espresso-bar", "Muyurina", "ACTIVE", 0, 9, "Av. Muyurina 1200", "-17.958900", "-67.109400", "", ""],
+    ["Norte Coffee House", "norte-coffee-house", "Zona Norte", "ACTIVE", 0, 8, "Av. Dehene 2300", "-17.952300", "-67.110200", "", ""],
+    ["Socavón Café", "socavon-cafe", "Centro", "ACTIVE", 0, 10, "Calle 6 de Octubre 1500", "-17.964700", "-67.116500", "", ""],
+    ["Vinto Brew Café", "vinto-brew-cafe", "Vinto", "ACTIVE", 0, 6, "Av. Principal s/n", "-17.959200", "-67.108800", "", ""],
+    ["Plaza Grill & Café", "plaza-grill-cafe", "Centro", "ACTIVE", 0, 12, "Plaza 10 de Febrero", "-17.967400", "-67.114900", "", ""],
+    ["Illimani Coffee Roasters", "illimani-coffee-roasters", "Centro", "ACTIVE", 0, 11, "Calle Murillo 650", "-17.966800", "-67.115100", "", ""],
+    ["San Miguel Café", "san-miguel-cafe", "San Miguel", "DRAFT", 0, 4, "Av. San Miguel 900", "-17.960100", "-67.117300", "", ""],
+    ["Tika Café", "tika-cafe", "Centro", "ACTIVE", 0, 7, "Calle Junín 400", "-17.967600", "-67.114600", "", ""],
+    ["Wayna Coffee Bar", "wayna-coffee-bar", "Muyurina", "ACTIVE", 0, 6, "Av. Muyurina 450", "-17.958400", "-67.109900", "", ""],
+    ["Café del Pagador", "cafe-del-pagador", "Centro", "ACTIVE", 0, 9, "Calle Adolfo Mier 100", "-17.966100", "-67.113300", "", ""],
+    ["La Casona Café", "la-casona-cafe", "Centro", "SUSPENDED", 0, 5, "Calle Sucre 780", "-17.968700", "-67.113700", "", ""],
+    ["Sumaj Café", "sumaj-cafe", "Zona Norte", "ACTIVE", 0, 6, "Av. Dehene 900", "-17.953100", "-67.110800", "", ""]
+  ];
+  const ICONS = {
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    check: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/>',
+    badge: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
+  };
+  const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  document.querySelectorAll("[data-ico]").forEach((el) => { el.innerHTML = svg(el.dataset.ico); });
+
+  const stateLabel = { ACTIVE: "Activa", DRAFT: "Borrador", SUSPENDED: "Suspendida" };
+  const stateClass = { ACTIVE: "chip chip-accent", DRAFT: "chip", SUSPENDED: "chip chip-off" };
+  const stateIcon = { ACTIVE: "check", DRAFT: "pencil", SUSPENDED: "ban" };
+
+  document.getElementById("rows").innerHTML = SHOPS.map((s, i) => `
+    <tr tabindex="0" role="button" data-i="${i}" aria-label="Ver detalle de ${s[0]}">
+      <td><div class="cell-main"><span class="tile">${svg("coffee")}</span><span><span class="cell-strong">${s[0]}</span><br><span class="cell-sub">/${s[1]}</span></span></div></td>
+      <td><span class="with-ico">${svg("pin")}${s[2]}</span></td>
+      <td><span class="${stateClass[s[3]]}">${svg(stateIcon[s[3]])}${stateLabel[s[3]]}</span></td>
+      <td><span class="with-ico">${svg("badge")}${s[4]}</span></td>
+      <td><span class="with-ico">${svg("list")}${s[5]}</span></td>
+      <td><div class="row-actions"><button class="icon-btn" type="button" title="Ver ficha" aria-label="Ver ficha de ${s[0]}" data-i="${i}">${svg("eye")}</button><button class="icon-btn" type="button" title="Editar" aria-label="Editar ${s[0]}" onclick="openForm()">${svg("pencil")}</button></div></td>
+    </tr>`).join("");
+
+  function openDrawer(i) {
+    const s = SHOPS[i];
+    document.querySelectorAll("#rows tr").forEach((tr) => tr.setAttribute("aria-selected", String(Number(tr.dataset.i) === i)));
+    document.getElementById("drawer-title").textContent = s[0];
+    document.getElementById("drawer-base").innerHTML = `
+      <dt>Slug</dt><dd>/${s[1]}</dd>
+      <dt>Estado</dt><dd><span class="${stateClass[s[3]]}">${stateLabel[s[3]]}</span></dd>
+      <dt>Descripción</dt><dd>Café de especialidad con tostado propio.</dd>`;
+    document.getElementById("drawer-loc").innerHTML = `
+      <dt>Dirección</dt><dd>${s[6]}</dd>
+      <dt>Barrio</dt><dd>${s[2]}</dd>
+      <dt>Coordenadas</dt><dd>${s[7]}, ${s[8]}</dd>`;
+    document.getElementById("drawer-ops").innerHTML = `
+      <dt>Teléfono</dt><dd>${s[9] || "—"}</dd>
+      <dt>WhatsApp</dt><dd>${s[10] || "—"}</dd>
+      <dt>Staff</dt><dd>${s[4]}</dd>
+      <dt>Menú</dt><dd>${s[5]} ítems</dd>`;
+    document.getElementById("content").dataset.drawer = "open";
+  }
+  function closeDrawer() {
+    document.getElementById("content").dataset.drawer = "closed";
+    document.querySelectorAll("#rows tr").forEach((tr) => tr.removeAttribute("aria-selected"));
+  }
+  function openForm() { document.getElementById("scrim").dataset.open = "true"; }
+  function closeForm() { document.getElementById("scrim").dataset.open = "false"; }
+
+  document.getElementById("rows").addEventListener("click", (e) => {
+    const eye = e.target.closest(".row-actions .icon-btn[data-i]");
+    if (eye) { openDrawer(Number(eye.dataset.i)); return; }
+    if (e.target.closest(".row-actions")) return;
+    const tr = e.target.closest("tr"); if (tr) openDrawer(Number(tr.dataset.i));
+  });
+  document.getElementById("rows").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target.closest("tr"); if (tr) { e.preventDefault(); openDrawer(Number(tr.dataset.i)); }
+  });
+  document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeForm(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeForm(); closeDrawer(); } });
+
+  const totals = { "coffee-shops": SHOPS.length, users: 8, staff: SHOPS.reduce((a, s) => a + s[4], 0), menu: SHOPS.reduce((a, s) => a + s[5], 0) };
+  document.querySelectorAll("[data-count]").forEach((el) => { el.textContent = totals[el.dataset.count]; });
+</script>
+</body>
+</html>

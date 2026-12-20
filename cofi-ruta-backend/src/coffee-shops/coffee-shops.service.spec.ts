@@ -138,6 +138,77 @@ describe('CoffeeShops DTO validation edge', () => {
     expect(unknownField.length).toBeGreaterThan(0);
   });
 
+  it('accepts coverUrl as optional text up to 500 chars on create and update', () => {
+    const created = new ZodValidationPipe(createCoffeeShopSchema).transform({
+      name: 'Café',
+      slug: 'cafe',
+      address: 'Calle 1',
+      latitude: -17.96,
+      longitude: -67.11,
+      coverUrl: '  https://cdn.cofi.test/portada.jpg  ',
+    });
+    expect(created).toEqual({
+      name: 'Café',
+      slug: 'cafe',
+      address: 'Calle 1',
+      latitude: -17.96,
+      longitude: -67.11,
+      coverUrl: 'https://cdn.cofi.test/portada.jpg',
+    });
+
+    expect(
+      new ZodValidationPipe(updateCoffeeShopSchema).transform({
+        coverUrl: '  https://cdn.cofi.test/otra.jpg  ',
+      }),
+    ).toEqual({ coverUrl: 'https://cdn.cofi.test/otra.jpg' });
+
+    expect(
+      new ZodValidationPipe(updateCoffeeShopSchema).transform({
+        coverUrl: null,
+      }),
+    ).toEqual({ coverUrl: null });
+
+    expect(
+      new ZodValidationPipe(createCoffeeShopSchema).transform({
+        name: 'Café',
+        slug: 'cafe',
+        address: 'Calle 1',
+        latitude: -17.96,
+        longitude: -67.11,
+        coverUrl: 'a'.repeat(500),
+      }).coverUrl,
+    ).toHaveLength(500);
+
+    const tooLong = 'a'.repeat(501);
+    const createErrors = errorsOf(() =>
+      new ZodValidationPipe(createCoffeeShopSchema).transform({
+        name: 'Café',
+        slug: 'cafe',
+        address: 'Calle 1',
+        latitude: -17.96,
+        longitude: -67.11,
+        coverUrl: tooLong,
+      }),
+    );
+    expect(createErrors.map((issue) => issue.field)).toContain('coverUrl');
+
+    const updateErrors = errorsOf(() =>
+      new ZodValidationPipe(updateCoffeeShopSchema).transform({
+        coverUrl: tooLong,
+      }),
+    );
+    expect(updateErrors.map((issue) => issue.field)).toContain('coverUrl');
+
+    const unknownField = errorsOf(() =>
+      new ZodValidationPipe(updateCoffeeShopSchema).transform({
+        coverUrl: 'https://cdn.cofi.test/portada.jpg',
+        rating: 5,
+      }),
+    );
+    expect(unknownField.length).toBeGreaterThan(0);
+    expect(unknownField.map((issue) => issue.field)).not.toContain('coverUrl');
+  });
+
   it('defaults and coerces the listing query while keeping it strict', () => {
     expect(
       new ZodValidationPipe(listCoffeeShopsQuerySchema).transform({}),
@@ -258,16 +329,18 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
     coffeeShop: {
       findMany: jest.Mock;
       count: jest.Mock;
+      groupBy: jest.Mock;
       findUnique: jest.Mock;
       create: jest.Mock;
       update: jest.Mock;
     };
-    merchantStaff: { findUnique: jest.Mock };
+    merchantStaff: { findUnique: jest.Mock; count: jest.Mock };
     menuItem: {
       findFirst: jest.Mock;
       create: jest.Mock;
       update: jest.Mock;
       delete: jest.Mock;
+      count: jest.Mock;
     };
     category: { findMany: jest.Mock };
     openingHours: { deleteMany: jest.Mock; createMany: jest.Mock };
@@ -280,16 +353,21 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       coffeeShop: {
         findMany: jest.fn(),
         count: jest.fn(),
+        groupBy: jest.fn().mockResolvedValue([]),
         findUnique: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
       },
-      merchantStaff: { findUnique: jest.fn() },
+      merchantStaff: {
+        findUnique: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
+      },
       menuItem: {
         findFirst: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
         delete: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
       },
       category: { findMany: jest.fn() },
       openingHours: {
@@ -330,6 +408,108 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       where: Record<string, unknown>;
     };
     expect(args.where).not.toHaveProperty('merchantStaff');
+  });
+
+  it('returns status counts over the whole visible set ignoring the filters', async () => {
+    prisma.coffeeShop.findMany.mockResolvedValue([]);
+    prisma.coffeeShop.count.mockResolvedValue(1);
+    prisma.coffeeShop.groupBy.mockResolvedValue([
+      { status: 'ACTIVE', _count: { _all: 2 } },
+      { status: 'DRAFT', _count: { _all: 1 } },
+      { status: 'SUSPENDED', _count: { _all: 3 } },
+    ]);
+    prisma.merchantStaff.count.mockResolvedValue(4);
+    prisma.menuItem.count.mockResolvedValue(5);
+
+    const result = await service.list(
+      { page: 1, limit: 20, status: 'SUSPENDED', search: 'centro' },
+      'u-super',
+      'SUPERADMIN',
+    );
+
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledTimes(1);
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: {},
+      orderBy: { status: 'asc' },
+      _count: { _all: true },
+    });
+    expect(prisma.merchantStaff.count).toHaveBeenCalledWith({
+      where: { coffeeShop: {} },
+    });
+    expect(prisma.menuItem.count).toHaveBeenCalledWith({
+      where: { coffeeShop: {}, archivedAt: null },
+    });
+    expect(result).toEqual({
+      data: [],
+      total: 1,
+      page: 1,
+      limit: 20,
+      counts: {
+        total: 6,
+        active: 2,
+        draft: 1,
+        suspended: 3,
+        staff: 4,
+        menuItems: 5,
+      },
+    });
+    expect(Object.keys(result).sort()).toEqual([
+      'counts',
+      'data',
+      'limit',
+      'page',
+      'total',
+    ]);
+  });
+
+  it('scopes the status counts to the shops the OWNER owns', async () => {
+    prisma.coffeeShop.findMany.mockResolvedValue([]);
+    prisma.coffeeShop.count.mockResolvedValue(0);
+    prisma.coffeeShop.groupBy.mockResolvedValue([
+      { status: 'ACTIVE', _count: { _all: 1 } },
+    ]);
+    prisma.merchantStaff.count.mockResolvedValue(2);
+    prisma.menuItem.count.mockResolvedValue(3);
+
+    const result = await service.list(
+      { page: 1, limit: 20, status: 'DRAFT' },
+      'u-owner',
+      'USER',
+    );
+
+    expect(prisma.coffeeShop.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: {
+        merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+      },
+      orderBy: { status: 'asc' },
+      _count: { _all: true },
+    });
+    expect(prisma.merchantStaff.count).toHaveBeenCalledWith({
+      where: {
+        coffeeShop: {
+          merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+        },
+      },
+    });
+    expect(prisma.menuItem.count).toHaveBeenCalledWith({
+      where: {
+        coffeeShop: {
+          merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+        },
+        archivedAt: null,
+      },
+    });
+    expect(result.total).toBe(0);
+    expect(result.counts).toEqual({
+      total: 1,
+      active: 1,
+      draft: 0,
+      suspended: 0,
+      staff: 2,
+      menuItems: 3,
+    });
   });
 
   it('forbids a foreign coffee shop before reading it', async () => {
@@ -393,6 +573,84 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
     expect(bodyOf(error).code).toBe('COFFEE_SHOP_SLUG_TAKEN');
   });
 
+  it('persists coverUrl on create and update and maps it into the response', async () => {
+    const detailRecord = (coverUrl: string | null) => ({
+      id: 'shop-a',
+      name: 'Café',
+      slug: 'cafe',
+      coverUrl,
+      description: null,
+      address: 'Calle 1',
+      neighborhood: null,
+      latitude: new Prisma.Decimal('-17.960000'),
+      longitude: new Prisma.Decimal('-67.110000'),
+      phone: null,
+      whatsapp: null,
+      instagram: null,
+      status: 'DRAFT',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      _count: { merchantStaff: 0 },
+      openingHours: [],
+      menuItems: [],
+    });
+
+    prisma.coffeeShop.create.mockResolvedValue(
+      detailRecord('https://cdn.cofi.test/portada.jpg'),
+    );
+    const created = await service.create({
+      name: 'Café',
+      slug: 'cafe',
+      address: 'Calle 1',
+      latitude: -17.96,
+      longitude: -67.11,
+      coverUrl: 'https://cdn.cofi.test/portada.jpg',
+    });
+
+    expect(prisma.coffeeShop.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          coverUrl: 'https://cdn.cofi.test/portada.jpg',
+        }),
+        select: expect.objectContaining({ coverUrl: true }),
+      }),
+    );
+    expect(created.coverUrl).toBe('https://cdn.cofi.test/portada.jpg');
+
+    prisma.merchantStaff.findUnique.mockResolvedValue({ role: 'OWNER' });
+    prisma.coffeeShop.findUnique.mockResolvedValue({ id: 'shop-a' });
+    prisma.coffeeShop.update.mockResolvedValue(
+      detailRecord('https://cdn.cofi.test/otra.jpg'),
+    );
+
+    const updated = await service.update(
+      'shop-a',
+      { coverUrl: 'https://cdn.cofi.test/otra.jpg' },
+      'u-owner',
+      'USER',
+    );
+
+    expect(prisma.coffeeShop.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { coverUrl: 'https://cdn.cofi.test/otra.jpg' },
+      }),
+    );
+    expect(updated.coverUrl).toBe('https://cdn.cofi.test/otra.jpg');
+
+    prisma.coffeeShop.update.mockResolvedValue(detailRecord(null));
+
+    const cleared = await service.update(
+      'shop-a',
+      { coverUrl: null },
+      'u-owner',
+      'USER',
+    );
+
+    expect(prisma.coffeeShop.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: { coverUrl: null } }),
+    );
+    expect(cleared.coverUrl).toBeNull();
+  });
+
   it('replaces the whole opening-hours set inside a transaction', async () => {
     prisma.merchantStaff.findUnique.mockResolvedValue({ role: 'OWNER' });
     prisma.coffeeShop.findUnique
@@ -401,6 +659,7 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
         id: 'shop-a',
         name: 'Café',
         slug: 'cafe',
+        coverUrl: null,
         description: null,
         address: 'Calle 1',
         neighborhood: null,

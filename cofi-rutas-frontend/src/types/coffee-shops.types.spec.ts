@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   coffeeShopDetailSchema,
   coffeeShopRowSchema,
+  coffeeShopsListResponseSchema,
   createCoffeeShopPayloadSchema,
   createMenuItemPayloadSchema,
   createStaffPayloadSchema,
@@ -244,5 +245,32 @@ describe('Tipos de cafeterías', () => {
     expect(updateStaffPayloadSchema.safeParse({ role: 'OWNER' }).success).toBe(
       false,
     );
+  });
+
+  it('parses the list response with the additive counts block', () => {
+    const parsed = coffeeShopsListResponseSchema.parse({
+      data: [SHOP_ROW],
+      total: 1,
+      page: 1,
+      limit: 20,
+      counts: {
+        total: 22,
+        active: 18,
+        draft: 2,
+        suspended: 2,
+        staff: 4,
+        menuItems: 154,
+      },
+    });
+
+    expect(parsed.total).toBe(1);
+    expect(parsed.counts).toEqual({
+      total: 22,
+      active: 18,
+      draft: 2,
+      suspended: 2,
+      staff: 4,
+      menuItems: 154,
+    });
   });
 });

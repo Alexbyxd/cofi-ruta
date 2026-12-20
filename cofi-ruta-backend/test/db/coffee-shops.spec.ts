@@ -1,8 +1,14 @@
+import { BadRequestException } from '@nestjs/common';
 import { PrismaClient, type MerchantRole, type Role } from '@prisma/client';
 import { Pool } from 'pg';
 import { CoffeeShopsService } from '../../src/coffee-shops/coffee-shops.service';
 import { DomainException } from '../../src/common/errors/domain.exception';
+import { ZodValidationPipe } from '../../src/common/pipes/zod-validation.pipe';
 import { PrismaService } from '../../src/prisma/prisma.service';
+import {
+  createCoffeeShopSchema,
+  updateCoffeeShopSchema,
+} from '../../src/coffee-shops/dto/coffee-shops.dto';
 import { createTestPrisma, truncateAll, uniqueSuffix } from './helpers';
 
 interface DomainErrorBody {
@@ -26,9 +32,26 @@ function bodyOf(error: DomainException): DomainErrorBody {
   return error.getResponse() as DomainErrorBody;
 }
 
+function errorsOf(run: () => unknown): { field: string; message: string }[] {
+  try {
+    run();
+  } catch (error) {
+    expect(error).toBeInstanceOf(BadRequestException);
+    const response = (error as BadRequestException).getResponse() as {
+      statusCode: number;
+      errors: { field: string; message: string }[];
+    };
+    expect(response.statusCode).toBe(400);
+    return response.errors;
+  }
+
+  throw new Error('se esperaba un 400 de validación');
+}
+
 interface ShopOverrides {
   name?: string;
   slug?: string;
+  coverUrl?: string | null;
   description?: string | null;
   address?: string;
   neighborhood?: string | null;
@@ -79,6 +102,9 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       data: {
         name: overrides.name ?? `Café ${suffix}`,
         slug: overrides.slug ?? `cafe-${suffix}`,
+        ...(overrides.coverUrl !== undefined
+          ? { coverUrl: overrides.coverUrl }
+          : {}),
         description: overrides.description ?? 'Descripción de prueba',
         address: overrides.address ?? 'Calle de prueba 123',
         neighborhood: overrides.neighborhood ?? 'Centro',
@@ -149,6 +175,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         'id',
         'name',
         'slug',
+        'coverUrl',
         'address',
         'neighborhood',
         'status',
@@ -171,14 +198,40 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         manager.id,
         'USER',
       );
-      expect(managerList).toEqual({ data: [], total: 0, page: 1, limit: 20 });
+      expect(managerList).toEqual({
+        data: [],
+        total: 0,
+        page: 1,
+        limit: 20,
+        counts: {
+          total: 0,
+          active: 0,
+          draft: 0,
+          suspended: 0,
+          staff: 0,
+          menuItems: 0,
+        },
+      });
 
       const staffList = await service.list(
         { page: 1, limit: 20 },
         staff.id,
         'USER',
       );
-      expect(staffList).toEqual({ data: [], total: 0, page: 1, limit: 20 });
+      expect(staffList).toEqual({
+        data: [],
+        total: 0,
+        page: 1,
+        limit: 20,
+        counts: {
+          total: 0,
+          active: 0,
+          draft: 0,
+          suspended: 0,
+          staff: 0,
+          menuItems: 0,
+        },
+      });
     });
 
     it('filters by search and status and paginates the scoped listing', async () => {
@@ -317,6 +370,203 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       );
       expect(notFound.getStatus()).toBe(404);
       expect(bodyOf(notFound).code).toBe('COFFEE_SHOP_NOT_FOUND');
+    });
+  });
+
+  describe('counts por estado (S4)', () => {
+    function createMenuItem(
+      coffeeShopId: string,
+      categoryId: string,
+      name: string,
+      archivedAt?: Date,
+    ) {
+      return prisma.menuItem.create({
+        data: {
+          coffeeShopId,
+          categoryId,
+          name: `${name} ${uniqueSuffix()}`,
+          price: '12.00',
+          ...(archivedAt ? { archivedAt } : {}),
+        },
+      });
+    }
+
+    it('counts the whole visible set for SUPERADMIN and ignores the query filters', async () => {
+      const activeOne = await createShopFixture({
+        name: 'Alfa Uno',
+        status: 'ACTIVE',
+      });
+      const activeTwo = await createShopFixture({
+        name: 'Alfa Dos',
+        status: 'ACTIVE',
+      });
+      const draft = await createShopFixture({
+        name: 'Beta Borrador',
+        status: 'DRAFT',
+      });
+      const suspended = await createShopFixture({
+        name: 'Gamma Suspendida',
+        status: 'SUSPENDED',
+      });
+      const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
+      const ownerA = await createUser('Owner A');
+      const ownerB = await createUser('Owner B');
+      const manager = await createUser('Manager');
+
+      await createMembership(activeOne.id, ownerA.id, 'OWNER');
+      await createMembership(activeOne.id, manager.id, 'MANAGER');
+      await createMembership(activeTwo.id, ownerA.id, 'OWNER');
+      await createMembership(draft.id, ownerB.id, 'OWNER');
+      await createMembership(suspended.id, ownerB.id, 'OWNER');
+
+      const category = await createCategory('Cafés');
+      await createMenuItem(activeOne.id, category.id, 'Activo Uno');
+      await createMenuItem(
+        activeOne.id,
+        category.id,
+        'Archivado Uno',
+        new Date('2026-01-01T00:00:00.000Z'),
+      );
+      await createMenuItem(activeTwo.id, category.id, 'Activo Dos');
+      await createMenuItem(activeTwo.id, category.id, 'Activo Tres');
+      await createMenuItem(draft.id, category.id, 'Borrador Uno');
+      await createMenuItem(suspended.id, category.id, 'Suspendido Uno');
+      await createMenuItem(suspended.id, category.id, 'Suspendido Dos');
+
+      const expectedCounts = {
+        total: 4,
+        active: 2,
+        draft: 1,
+        suspended: 1,
+        staff: 5,
+        menuItems: 6,
+      };
+
+      const unfiltered = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(unfiltered.total).toBe(4);
+      expect(unfiltered.counts).toEqual(expectedCounts);
+      expect(Object.keys(unfiltered).sort()).toEqual([
+        'counts',
+        'data',
+        'limit',
+        'page',
+        'total',
+      ]);
+
+      const byStatus = await service.list(
+        { page: 1, limit: 20, status: 'SUSPENDED' },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(byStatus.total).toBe(1);
+      expect(byStatus.data.map((shop) => shop.id)).toEqual([suspended.id]);
+      expect(byStatus.counts).toEqual(expectedCounts);
+
+      const bySearch = await service.list(
+        { page: 1, limit: 20, search: 'alfa' },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(bySearch.total).toBe(2);
+      expect(bySearch.data.map((shop) => shop.id)).toContain(activeOne.id);
+      expect(bySearch.counts).toEqual(expectedCounts);
+
+      const paginated = await service.list(
+        { page: 2, limit: 1 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(paginated.total).toBe(4);
+      expect(paginated.data).toHaveLength(1);
+      expect(paginated.counts).toEqual(expectedCounts);
+    });
+
+    it('counts only the OWNER shops and ignores their filters too', async () => {
+      const ownedActive = await createShopFixture({
+        name: 'Propia Activa',
+        status: 'ACTIVE',
+      });
+      const ownedDraft = await createShopFixture({
+        name: 'Propia Borrador',
+        status: 'DRAFT',
+      });
+      const managed = await createShopFixture({
+        name: 'Solo gestionada',
+        status: 'ACTIVE',
+      });
+      const foreign = await createShopFixture({
+        name: 'Ajena',
+        status: 'SUSPENDED',
+      });
+
+      const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
+      const owner = await createUser('Owner');
+      const otherOwner = await createUser('OtherOwner');
+      const staffOwned = await createUser('StaffOwned');
+      const foreignOwner = await createUser('ForeignOwner');
+      await createMembership(ownedActive.id, owner.id, 'OWNER');
+      await createMembership(ownedActive.id, staffOwned.id, 'STAFF');
+      await createMembership(ownedDraft.id, owner.id, 'OWNER');
+      await createMembership(managed.id, owner.id, 'MANAGER');
+      await createMembership(managed.id, otherOwner.id, 'OWNER');
+      await createMembership(foreign.id, foreignOwner.id, 'OWNER');
+
+      const category = await createCategory('Cafés');
+      await createMenuItem(ownedActive.id, category.id, 'Propia Uno');
+      await createMenuItem(ownedActive.id, category.id, 'Propia Dos');
+      await createMenuItem(
+        ownedActive.id,
+        category.id,
+        'Propia Archivada',
+        new Date('2026-01-01T00:00:00.000Z'),
+      );
+      await createMenuItem(ownedDraft.id, category.id, 'Propia Borrador');
+      await createMenuItem(managed.id, category.id, 'Gestionada Uno');
+      await createMenuItem(managed.id, category.id, 'Gestionada Dos');
+      await createMenuItem(managed.id, category.id, 'Gestionada Tres');
+      await createMenuItem(foreign.id, category.id, 'Ajena Uno');
+      await createMenuItem(foreign.id, category.id, 'Ajena Dos');
+
+      const expectedOwnCounts = {
+        total: 2,
+        active: 1,
+        draft: 1,
+        suspended: 0,
+        staff: 3,
+        menuItems: 3,
+      };
+
+      const own = await service.list({ page: 1, limit: 20 }, owner.id, 'USER');
+      expect(own.total).toBe(2);
+      expect(own.counts).toEqual(expectedOwnCounts);
+
+      const ownFiltered = await service.list(
+        { page: 1, limit: 20, status: 'ACTIVE' },
+        owner.id,
+        'USER',
+      );
+      expect(ownFiltered.total).toBe(1);
+      expect(ownFiltered.data.map((shop) => shop.id)).toEqual([ownedActive.id]);
+      expect(ownFiltered.counts).toEqual(expectedOwnCounts);
+
+      const all = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(all.total).toBe(4);
+      expect(all.counts).toEqual({
+        total: 4,
+        active: 2,
+        draft: 1,
+        suspended: 1,
+        staff: 6,
+        menuItems: 8,
+      });
     });
   });
 
@@ -495,6 +745,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
           slug: 'nueva-cafeteria',
           address: 'Calle Principal 10',
           neighborhood: null,
+          coverUrl: null,
           status: 'DRAFT',
           latitude: '-17.961234',
           longitude: '-67.115678',
@@ -519,6 +770,106 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         description: 'Abierta',
       });
       expect(active.status).toBe('ACTIVE');
+    });
+
+    it('saves coverUrl on create, returns it in list and detail, updates and clears it (S10)', async () => {
+      const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
+      const coverUrl = 'https://cdn.cofi.test/portada.jpg';
+
+      const created = await service.create({
+        name: 'Con Portada',
+        slug: `con-portada-${uniqueSuffix()}`,
+        address: 'Calle 1',
+        latitude: -17.96,
+        longitude: -67.11,
+        coverUrl,
+      });
+
+      expect(created.coverUrl).toBe(coverUrl);
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBe(coverUrl);
+
+      const detail = await service.getById(
+        created.id,
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(detail.coverUrl).toBe(coverUrl);
+
+      const listed = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(listed.data).toHaveLength(1);
+      expect(listed.data[0].coverUrl).toBe(coverUrl);
+
+      const newCover = 'https://cdn.cofi.test/otra-portada.jpg';
+      const updated = await service.update(
+        created.id,
+        { coverUrl: newCover },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(updated.coverUrl).toBe(newCover);
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBe(newCover);
+
+      const cleared = await service.update(
+        created.id,
+        { coverUrl: null },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(cleared.coverUrl).toBeNull();
+      await expect(
+        prisma.coffeeShop
+          .findUniqueOrThrow({ where: { id: created.id } })
+          .then((row) => row.coverUrl),
+      ).resolves.toBeNull();
+
+      const listedAfterClear = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(listedAfterClear.data[0].coverUrl).toBeNull();
+    });
+
+    it('rejects a coverUrl over 500 characters with a 400 field error and saves nothing (S10)', async () => {
+      const tooLong = 'a'.repeat(501);
+
+      const createErrors = errorsOf(() =>
+        new ZodValidationPipe(createCoffeeShopSchema).transform({
+          name: 'Portada Larga',
+          slug: 'portada-larga',
+          address: 'Calle 1',
+          latitude: -17.96,
+          longitude: -67.11,
+          coverUrl: tooLong,
+        }),
+      );
+      expect(createErrors.map((issue) => issue.field)).toContain('coverUrl');
+      await expect(prisma.coffeeShop.count()).resolves.toBe(0);
+
+      const created = await createShopFixture({ slug: 'portada-ok' });
+      const updateErrors = errorsOf(() =>
+        new ZodValidationPipe(updateCoffeeShopSchema).transform({
+          coverUrl: tooLong,
+        }),
+      );
+      expect(updateErrors.map((issue) => issue.field)).toContain('coverUrl');
+
+      const persisted = await prisma.coffeeShop.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(persisted.coverUrl).toBeNull();
     });
 
     it('maps a duplicate slug to 409 COFFEE_SHOP_SLUG_TAKEN on create and update', async () => {

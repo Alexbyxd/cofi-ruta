@@ -17,8 +17,7 @@ import type {
   UserRole,
   UserRow,
 } from '@/types/users';
-import { SuperadminSidebar } from '../layout/SuperadminSidebar';
-import { SuperadminHeader } from '../layout/SuperadminHeader';
+import { AdminTopBar } from '../layout/AdminTopBar';
 import { UsersSearchBox } from './UsersSearchBox';
 import { UserFilterChips } from './UserFilterChips';
 import { UsersTable } from './UsersTable';
@@ -55,11 +54,9 @@ const USERS_STYLES = `
  * va a `/login`; sin acceso al panel va a `/home`.
  */
 export function AdminUsersScreen() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [merchantRole, setMerchantRole] = useState<string | null>(null);
   const [accessResolved, setAccessResolved] = useState(false);
 
@@ -189,7 +186,6 @@ export function AdminUsersScreen() {
 
   const userName = user.fullName || user.name || 'Operador';
   const userEmail = user.email || '';
-  const avatarUrl = user.avatarUrl ?? user.image ?? undefined;
   const hasFilters =
     debouncedSearch.trim() !== '' || roleFilter !== null || activeFilter !== null;
 
@@ -286,44 +282,24 @@ export function AdminUsersScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-cream-bg flex">
+    <div className="min-h-screen bg-cream-bg">
       <style jsx global>{USERS_STYLES}</style>
 
-      <div className="hidden lg:block">
-        <SuperadminSidebar
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+      <div className="w-full px-4 pt-6 sm:px-6 lg:px-8">
+        <AdminTopBar
+          user={{ name: userName, email: userEmail, role: access.role }}
+          onSignOut={logout}
         />
       </div>
 
-      <div className="lg:hidden">
-        <SuperadminSidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
-      </div>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <SuperadminHeader
-          user={{
-            name: userName,
-            email: userEmail,
-            avatarUrl,
-            role: access.role,
-          }}
-          sidebarCollapsed={sidebarCollapsed}
-          onMenuClick={() => setSidebarOpen(true)}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
-        />
-
-        <main
-          className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 flex flex-col gap-5"
-          style={{
-            backgroundImage:
-              'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
-            backgroundSize: '18px 18px',
-          }}
-        >
+      <main
+        className="w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5"
+        style={{
+          backgroundImage:
+            'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
+          backgroundSize: '18px 18px',
+        }}
+      >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-display text-[11px] font-bold uppercase tracking-widest text-deep-mocha">
@@ -410,8 +386,7 @@ export function AdminUsersScreen() {
               onPageChange={handlePageChange}
             />
           )}
-        </main>
-      </div>
+      </main>
 
       {modalOpen && (
         <UserFormModal

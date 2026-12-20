@@ -26,7 +26,8 @@ type FieldName =
   | 'longitude'
   | 'phone'
   | 'whatsapp'
-  | 'instagram';
+  | 'instagram'
+  | 'coverUrl';
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -41,6 +42,7 @@ const FIELD_NAMES: FieldName[] = [
   'phone',
   'whatsapp',
   'instagram',
+  'coverUrl',
 ];
 
 const OPTIONAL_FIELDS = [
@@ -49,6 +51,7 @@ const OPTIONAL_FIELDS = [
   'phone',
   'whatsapp',
   'instagram',
+  'coverUrl',
 ] as const;
 
 const LABEL_CLASS =
@@ -116,6 +119,7 @@ export const CoffeeShopBaseForm: React.FC<CoffeeShopBaseFormProps> = ({
   const [phone, setPhone] = useState(textValue(shop.phone));
   const [whatsapp, setWhatsapp] = useState(textValue(shop.whatsapp));
   const [instagram, setInstagram] = useState(textValue(shop.instagram));
+  const [coverUrl, setCoverUrl] = useState(textValue(shop.coverUrl));
   const [description, setDescription] = useState(textValue(shop.description));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -147,6 +151,7 @@ export const CoffeeShopBaseForm: React.FC<CoffeeShopBaseFormProps> = ({
       phone,
       whatsapp,
       instagram,
+      coverUrl,
       description,
     });
 
@@ -358,6 +363,26 @@ export const CoffeeShopBaseForm: React.FC<CoffeeShopBaseFormProps> = ({
           className={`${INPUT_CLASS} mt-1`}
         />
         <FieldMessage message={fieldErrors.instagram} />
+      </div>
+
+      <div>
+        <label htmlFor="coffee-shop-base-cover-url" className={LABEL_CLASS}>
+          URL de portada
+        </label>
+        <input
+          id="coffee-shop-base-cover-url"
+          name="coverUrl"
+          type="url"
+          value={coverUrl}
+          onChange={(event) => {
+            touch();
+            setCoverUrl(event.target.value);
+          }}
+          aria-invalid={Boolean(fieldErrors.coverUrl)}
+          style={invalidStyle(Boolean(fieldErrors.coverUrl))}
+          className={`${INPUT_CLASS} mt-1`}
+        />
+        <FieldMessage message={fieldErrors.coverUrl} />
       </div>
 
       <div>

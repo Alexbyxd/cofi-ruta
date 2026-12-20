@@ -16,11 +16,11 @@ export interface CoffeeShopSearchBoxProps {
 export const CoffeeShopSearchBox: React.FC<CoffeeShopSearchBoxProps> = ({
   value,
   onChange,
-  placeholder = 'Buscar por nombre, dirección o barrio…',
+  placeholder = 'Buscar por nombre, slug o dirección…',
 }) => (
   <div className="relative w-full">
     <Search
-      size={18}
+      size={15}
       strokeWidth={2.5}
       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-espresso-ink/70"
       aria-hidden="true"

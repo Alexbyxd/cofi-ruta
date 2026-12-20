@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "t5mfdh8p",
+      "file": "01-sticky-rail-centered-modal.html",
+      "selector": "body > div:nth-of-type(1) > main",
+      "excerpt": "OPERACIÓN · 22 REGISTROS CAFETERÍAS + NUEVA CAFETERÍA TODAS ACTIVAS BORRADOR SUSPENDIDAS NOMBRE BARRIO ESTADO STAFF MENÚ Perfecto Coffee Lounge perfecto-coffee-lounge Centro ACTIVA 3 18 Sweet Toffee sweet-toffee Centro ACTIVA 0 12 Coffee Break Oruro coffee-break-oruro Centro ACTIVA 0 9 Café Alexande",
+      "comment": "tanto en usuarios como en cafeterias quiero que haya mas iconos y cards de estadisticas",
+      "createdAt": "2026-12-20T01:19:14.592Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:20:52.795Z",
+      "resolvedAt": "2026-12-20T01:24:27.866Z",
+      "resolution": "01: iconos SVG inline en el riel (todos los ítems), 4 cards de estadísticas con icono en Cafeterías y 4 en Usuarios (vista nueva conmutables), iconos en chips, botones, cabeceras de tabla, filas y ficha; contadores del riel con los totales reales (22/8/4/154). 02: tabla más rica con tile de icono, slug secundario, pin de barrio, chip de estado con icono, contador de menú y acciones por fila."
+    },
+    {
+      "id": "sichpn4v",
+      "file": "01-sticky-rail-centered-modal.html",
+      "selector": "body > div:nth-of-type(1) > aside > nav",
+      "excerpt": "OPERACIÓN CAFETERÍAS 22 USUARIOS 8 STAFF 3 MENÚ 203 MODERACIÓN RESEÑAS 0 CHECK-INS 0 PIN DIARIO — CUENTA MI CAFETERÍA 1",
+      "comment": "necesaita iconos",
+      "createdAt": "2026-12-20T01:20:17.215Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:20:52.795Z",
+      "resolvedAt": "2026-12-20T01:24:27.866Z",
+      "resolution": "01: iconos SVG inline en el riel (todos los ítems), 4 cards de estadísticas con icono en Cafeterías y 4 en Usuarios (vista nueva conmutables), iconos en chips, botones, cabeceras de tabla, filas y ficha; contadores del riel con los totales reales (22/8/4/154). 02: tabla más rica con tile de icono, slug secundario, pin de barrio, chip de estado con icono, contador de menú y acciones por fila."
+    },
+    {
+      "id": "56h0spor",
+      "file": "02-drawer-detail-dense-form.html",
+      "selector": "body > div:nth-of-type(1) > main",
+      "excerpt": "OPERACIÓN · 22 REGISTROS CAFETERÍAS + NUEVA CAFETERÍA TODAS ACTIVAS BORRADOR SUSPENDIDAS NOMBRE BARRIO ESTADO STAFF Perfecto Coffee Lounge perfecto-coffee-lounge Centro ACTIVA 3 Sweet Toffee sweet-toffee Centro ACTIVA 0 Coffee Break Oruro coffee-break-oruro Centro ACTIVA 0 Café Alexander's Oruro caf",
+      "comment": "toda la informacion de la tabla debe verse mucho mejor se ve simple",
+      "createdAt": "2026-12-20T01:20:37.813Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:20:52.795Z",
+      "resolvedAt": "2026-12-20T01:24:27.866Z",
+      "resolution": "01: iconos SVG inline en el riel (todos los ítems), 4 cards de estadísticas con icono en Cafeterías y 4 en Usuarios (vista nueva conmutables), iconos en chips, botones, cabeceras de tabla, filas y ficha; contadores del riel con los totales reales (22/8/4/154). 02: tabla más rica con tile de icono, slug secundario, pin de barrio, chip de estado con icono, contador de menú y acciones por fila."
+    },
+    {
+      "id": "gb4zquqt",
+      "file": "01-sticky-rail-centered-modal.html",
+      "selector": "#view-shops > section > div:nth-of-type(1)",
+      "excerpt": "22 CAFETERÍAS",
+      "comment": "tiene que tener mas informacion",
+      "createdAt": "2026-12-20T01:43:41.774Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:44:41.001Z",
+      "resolvedAt": "2026-12-20T01:46:54.284Z",
+      "resolution": "01: cada stat card ganó desglose (18 activas · 2 borrador · 2 suspendidas), porcentaje del total, barra proporcional segmentada y una nota de tendencia; las de Usuarios llevan el mismo tratamiento. 03: iconos SVG inline en las cards del teléfono (tile de taza, pin de barrio, lista de menú, badge de staff, chip de estado con icono), en la tabla de desktop (cabeceras, tile, pin, chip), en el bottom nav, en los botones y en la hoja de detalle."
+    },
+    {
+      "id": "y0vzrlqi",
+      "file": "03-mobile-sheet-and-live-badges.html",
+      "selector": "#phone-cards > button:nth-of-type(2)",
+      "excerpt": "SWEET TOFFEE Centro · 12 ítems de menú ACTIVA",
+      "comment": "tiene que tener iconos",
+      "createdAt": "2026-12-20T01:43:56.984Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:44:41.001Z",
+      "resolvedAt": "2026-12-20T01:46:54.284Z",
+      "resolution": "01: cada stat card ganó desglose (18 activas · 2 borrador · 2 suspendidas), porcentaje del total, barra proporcional segmentada y una nota de tendencia; las de Usuarios llevan el mismo tratamiento. 03: iconos SVG inline en las cards del teléfono (tile de taza, pin de barrio, lista de menú, badge de staff, chip de estado con icono), en la tabla de desktop (cabeceras, tile, pin, chip), en el bottom nav, en los botones y en la hoja de detalle."
+    },
+    {
+      "id": "iuy1ba6j",
+      "file": "03-mobile-sheet-and-live-badges.html",
+      "selector": "body > div > div:nth-of-type(1) > div > div",
+      "excerpt": "OPERACIÓN · 22 REGISTROS CAFETERÍAS NOMBRE BARRIO ESTADO Perfecto Coffee Lounge perfecto-coffee-lounge Centro ACTIVA Sweet Toffee sweet-toffee Centro ACTIVA Coffee Break Oruro coffee-break-oruro Centro ACTIVA Café Alexander's Oruro cafe-alexanders-oruro Centro ACTIVA Katurra Coffee katurra-coffee Ce",
+      "comment": "tiene que tener iconos",
+      "createdAt": "2026-12-20T01:44:09.711Z",
+      "status": "resolved",
+      "sentAt": "2026-12-20T01:44:41.001Z",
+      "resolvedAt": "2026-12-20T01:46:54.284Z",
+      "resolution": "01: cada stat card ganó desglose (18 activas · 2 borrador · 2 suspendidas), porcentaje del total, barra proporcional segmentada y una nota de tendencia; las de Usuarios llevan el mismo tratamiento. 03: iconos SVG inline en las cards del teléfono (tile de taza, pin de barrio, lista de menú, badge de staff, chip de estado con icono), en la tabla de desktop (cabeceras, tile, pin, chip), en el bottom nav, en los botones y en la hoja de detalle."
+    }
+  ]
+}

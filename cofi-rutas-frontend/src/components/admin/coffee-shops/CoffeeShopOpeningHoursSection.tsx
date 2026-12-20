@@ -15,7 +15,10 @@ export interface CoffeeShopOpeningHoursSectionProps {
 }
 
 /** ISO-8601: 1 = lunes … 7 = domingo (igual que `prisma/seed-data/cafes.json`). */
-const DAYS: Array<{ dayOfWeek: number; label: string }> = [
+export const OPENING_HOUR_DAYS: ReadonlyArray<{
+  dayOfWeek: number;
+  label: string;
+}> = [
   { dayOfWeek: 1, label: 'Lunes' },
   { dayOfWeek: 2, label: 'Martes' },
   { dayOfWeek: 3, label: 'Miércoles' },
@@ -25,17 +28,19 @@ const DAYS: Array<{ dayOfWeek: number; label: string }> = [
   { dayOfWeek: 7, label: 'Domingo' },
 ];
 
-type DayHours = { open: string; close: string };
-type HoursState = Record<number, DayHours>;
+export type DayHours = { open: string; close: string };
+export type OpeningHoursDraft = Record<number, DayHours>;
 
 /** El input `time` sólo acepta `HH:MM`; el backend puede mandar `HH:MM:SS`. */
 function normalizeTime(value: string): string {
   return /^\d{2}:\d{2}/.test(value) ? value.slice(0, 5) : '';
 }
 
-function buildInitialHours(openingHours: OpeningHour[]): HoursState {
-  const state: HoursState = {};
-  for (const day of DAYS) {
+export function buildOpeningHoursDraft(
+  openingHours: OpeningHour[] = [],
+): OpeningHoursDraft {
+  const state: OpeningHoursDraft = {};
+  for (const day of OPENING_HOUR_DAYS) {
     state[day.dayOfWeek] = { open: '', close: '' };
   }
   for (const entry of openingHours) {
@@ -52,6 +57,46 @@ function buildInitialHours(openingHours: OpeningHour[]): HoursState {
   return state;
 }
 
+export type OpeningHoursCollection =
+  | { ok: true; payload: OpeningHoursPayload }
+  | { ok: false; error: string };
+
+/**
+ * Reglas compartidas entre la ficha y el wizard: un día con ambos campos
+ * vacíos queda cerrado y no viaja; con sólo uno de los dos es un error.
+ */
+export function collectOpeningHours(
+  hours: OpeningHoursDraft,
+): OpeningHoursCollection {
+  const collected: OpeningHourPayload[] = [];
+  for (const day of OPENING_HOUR_DAYS) {
+    const entry = hours[day.dayOfWeek] ?? { open: '', close: '' };
+    if (!entry.open && !entry.close) continue;
+    if (!entry.open || !entry.close) {
+      return {
+        ok: false,
+        error: `${day.label}: completá apertura y cierre, o dejá el día libre.`,
+      };
+    }
+    collected.push({
+      dayOfWeek: day.dayOfWeek,
+      open: entry.open,
+      close: entry.close,
+    });
+  }
+
+  const parsed = openingHoursPayloadSchema.safeParse({ hours: collected });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error:
+        parsed.error.issues[0]?.message ?? 'Revisá los horarios cargados.',
+    };
+  }
+
+  return { ok: true, payload: parsed.data };
+}
+
 /**
  * Horarios de la cafetería (S2): siete filas (lunes a domingo), un par
  * apertura/cierre por día y PUT del set completo. Un día con ambos campos
@@ -60,8 +105,8 @@ function buildInitialHours(openingHours: OpeningHour[]): HoursState {
 export const CoffeeShopOpeningHoursSection: React.FC<
   CoffeeShopOpeningHoursSectionProps
 > = ({ openingHours, onSave }) => {
-  const [hours, setHours] = useState<HoursState>(() =>
-    buildInitialHours(openingHours),
+  const [hours, setHours] = useState<OpeningHoursDraft>(() =>
+    buildOpeningHoursDraft(openingHours),
   );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -88,34 +133,15 @@ export const CoffeeShopOpeningHoursSection: React.FC<
     setSubmitError(null);
     setSaved(false);
 
-    const collected: OpeningHourPayload[] = [];
-    for (const day of DAYS) {
-      const entry = hours[day.dayOfWeek] ?? { open: '', close: '' };
-      if (!entry.open && !entry.close) continue;
-      if (!entry.open || !entry.close) {
-        setSubmitError(
-          `${day.label}: completá apertura y cierre, o dejá el día libre.`,
-        );
-        return;
-      }
-      collected.push({
-        dayOfWeek: day.dayOfWeek,
-        open: entry.open,
-        close: entry.close,
-      });
-    }
-
-    const parsed = openingHoursPayloadSchema.safeParse({ hours: collected });
-    if (!parsed.success) {
-      setSubmitError(
-        parsed.error.issues[0]?.message ?? 'Revisá los horarios cargados.',
-      );
+    const collection = collectOpeningHours(hours);
+    if (!collection.ok) {
+      setSubmitError(collection.error);
       return;
     }
 
     setSubmitting(true);
     try {
-      await onSave(parsed.data);
+      await onSave(collection.payload);
       setSaved(true);
     } catch (error) {
       setSubmitError(coffeeShopsErrorMessage(error));
@@ -132,7 +158,7 @@ export const CoffeeShopOpeningHoursSection: React.FC<
       noValidate
     >
       <div className="flex flex-col divide-y-2 divide-espresso-ink/15">
-        {DAYS.map((day) => {
+        {OPENING_HOUR_DAYS.map((day) => {
           const entry = hours[day.dayOfWeek] ?? { open: '', close: '' };
           const closed = !entry.open && !entry.close;
 

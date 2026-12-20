@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CofiRutas · Resumen analítico del panel (adaptación de la referencia)</title>
+<style>
+  :root {
+    --ink: #1A0F0A; --cream: #FAF4EC; --gold: #E59840; --gold-light: #FFB86D; --yellow: #FACC15;
+    --mocha: #4A2E1B; --terracotta: #DE7C5A; --terracotta-light: #FFDBCF; --leaf: #6B8E4E;
+    --surface: #FFF8F0; --card: #FFFFFF; --surface-container: #F3EDE5; --frappe: #D8B18A;
+    --on-surface-variant: #524437; --error: #BA1A1A; --error-container: #FFDAD6;
+    --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--cream);
+    background-image: radial-gradient(var(--ink) 0.85px, transparent 0.85px);
+    background-size: 18px 18px;
+    color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45;
+  }
+  .shell { width: 1440px; margin: 0 auto; padding: 22px 26px 30px; }
+  .eyebrow { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mocha); margin: 0; }
+  h1, h2, h3 { font-family: var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); }
+  svg { display: block; }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar { display: flex; align-items: center; gap: 16px; background: var(--card); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); padding: 10px 14px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 9px; flex: none; }
+  .mark { width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 8px; background: var(--gold); box-shadow: 2px 2px 0 0 var(--ink); }
+  .mark svg { width: 18px; height: 18px; }
+  .brand strong { font-family: var(--display); font-weight: 900; font-size: 17px; text-transform: uppercase; letter-spacing: .01em; }
+  .brand .tag { font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border: 2px solid var(--ink); border-radius: 9999px; padding: 2px 7px; background: var(--leaf); color: #fff; box-shadow: 2px 2px 0 0 var(--ink); }
+  .pills { display: flex; align-items: center; gap: 6px; margin-left: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; text-decoration: none; color: var(--ink); padding: 8px 13px; border: 2px solid transparent; border-radius: 9999px; }
+  .pill:hover { background: var(--surface); border-color: var(--ink); }
+  .pill:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .pill[aria-current="page"] { background: var(--gold); border: 2px solid var(--ink); box-shadow: 2px 2px 0 0 var(--ink); }
+  .pill svg { width: 13px; height: 13px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .searchbox { display: flex; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 9999px; padding: 7px 14px; background: var(--surface); box-shadow: 2px 2px 0 0 var(--ink); min-width: 260px; }
+  .searchbox svg { width: 15px; height: 15px; flex: none; }
+  .searchbox input { border: 0; background: transparent; font-family: var(--body); font-size: 12.5px; flex: 1; outline: none; }
+  .searchbox kbd { font-family: var(--display); font-size: 9px; font-weight: 700; border: 2px solid var(--ink); border-radius: 6px; padding: 1px 5px; background: var(--card); }
+  .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; flex: none; border: 2px solid var(--ink); border-radius: 9999px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); cursor: pointer; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .icon-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .avatar { width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 9999px; background: var(--terracotta-light); font-family: var(--display); font-weight: 900; font-size: 12px; box-shadow: 2px 2px 0 0 var(--ink); }
+
+  /* ---------- GRID ---------- */
+  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(0, 0.9fr); gap: 16px; align-items: stretch; }
+
+  /* ---------- HERO (destacado) ---------- */
+  .hero { grid-column: 1; grid-row: 1; background: var(--gold); display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .hero-thumb { position: relative; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 0 var(--ink); background: var(--terracotta); overflow: hidden; display: grid; place-items: center; }
+  .hero-thumb::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(26,15,10,.16) 0 6px, transparent 6px 14px); }
+  .hero-thumb span { position: relative; font-family: var(--display); font-weight: 900; font-size: 40px; color: var(--ink); text-transform: uppercase; letter-spacing: -.02em; line-height: .95; text-align: center; padding: 0 8px; }
+  .hero-body { min-width: 0; display: flex; flex-direction: column; }
+  .hero-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border: 2px solid var(--ink); border-radius: 9999px; padding: 2px 8px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .badge svg { width: 10px; height: 10px; }
+  .badge-leaf { background: var(--leaf); color: #fff; }
+  .hero h1 { font-size: 30px; font-weight: 900; line-height: 1; }
+  .hero .sub { margin: 6px 0 0; font-size: 12px; color: #3c2410; }
+  .hero-metrics { display: flex; gap: 22px; margin-top: 14px; }
+  .hero-metrics div { min-width: 0; }
+  .hero-metrics .k { font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3c2410; }
+  .hero-metrics .v { font-family: var(--display); font-weight: 900; font-size: 22px; line-height: 1.1; }
+  .hero-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .wave { display: flex; align-items: flex-end; gap: 2px; height: 26px; flex: 1; }
+  .wave i { display: block; width: 3px; background: var(--ink); border-radius: 2px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 12px; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 0 var(--ink); text-decoration: none; transition: transform .1s ease, box-shadow .1s ease; }
+  .btn svg { width: 13px; height: 13px; }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .btn-accent { background: var(--terracotta); color: #fff; }
+
+  /* ---------- CHART (tasa de retorno) ---------- */
+  .chart { grid-column: 2; grid-row: 1; padding: 16px; display: flex; flex-direction: column; }
+  .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .chart-head h2 { font-size: 15px; font-weight: 900; margin-top: 2px; }
+  .select-chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--display); font-size: 10px; font-weight: 700; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 8px; padding: 4px 8px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .chart-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 8px; }
+  .big { font-family: var(--display); font-weight: 900; font-size: 44px; line-height: 1; }
+  .chart-side { display: flex; gap: 18px; text-align: right; }
+  .chart-side .k { font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
+  .chart-side .v { font-family: var(--display); font-weight: 900; font-size: 17px; }
+  .chart-side .v small { font-family: var(--display); font-size: 10px; font-weight: 700; }
+  .plot { position: relative; margin-top: 10px; flex: 1; min-height: 190px; }
+  .plot svg { width: 100%; height: 100%; }
+  .tooltip { position: absolute; left: 43%; top: 16%; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 10px; box-shadow: 4px 4px 0 0 rgba(26,15,10,.35); }
+  .tooltip strong { display: block; font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .axis { display: flex; justify-content: space-between; font-family: var(--display); font-size: 9px; font-weight: 700; color: var(--on-surface-variant); letter-spacing: .04em; margin-top: 4px; }
+  .ylabels { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--display); font-size: 9px; font-weight: 700; color: var(--on-surface-variant); }
+
+  /* ---------- KPIs ---------- */
+  .kpis { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 12px; }
+  .kpi { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .kpi .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .kpi .label { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); margin: 0; }
+  .kpi .value { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; margin-top: 4px; }
+  .delta { display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-size: 9.5px; font-weight: 700; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 9999px; padding: 2px 7px; background: var(--surface); box-shadow: 2px 2px 0 0 var(--ink); white-space: nowrap; }
+  .delta svg { width: 10px; height: 10px; }
+  .delta-leaf { background: var(--leaf); color: #fff; }
+  .delta-gold { background: var(--gold); }
+  .dots { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 10px; }
+  .dots i { width: 4px; height: 4px; border-radius: 9999px; background: var(--ink); opacity: .25; }
+  .dots i.on { opacity: 1; }
+  .kpi-dark { background: var(--ink); color: var(--cream); }
+  .kpi-dark .label { color: rgba(250,244,236,.7); }
+  .kpi-dark .dots i { background: var(--gold); opacity: .3; }
+  .kpi-dark .dots i.on { opacity: 1; }
+  .kpi-terra { background: var(--terracotta-light); }
+  .kpi-terra .dots i { background: var(--terracotta); opacity: .3; }
+  .kpi-terra .dots i.on { background: var(--ink); opacity: 1; }
+
+  /* ---------- TABLE ---------- */
+  .tablecard { grid-column: 1; grid-row: 2; padding: 14px 16px; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .section-head h2 { font-size: 15px; font-weight: 900; }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); text-align: left; padding: 6px 0; border-bottom: 2px solid var(--ink); }
+  .tbl td { padding: 8px 0; border-bottom: 2px solid color-mix(in srgb, var(--ink) 16%, transparent); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .row-name { display: flex; align-items: center; gap: 10px; }
+  .row-name .tile { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); background: var(--gold); }
+  .row-name .tile svg { width: 16px; height: 16px; }
+  .row-name strong { font-size: 12.5px; display: block; }
+  .row-name span { font-size: 10.5px; color: var(--on-surface-variant); }
+  .metric { font-family: var(--display); font-weight: 700; font-size: 12.5px; }
+  .bar { height: 7px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); margin-top: 3px; }
+  .bar > span { display: block; height: 100%; background: var(--ink); }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: var(--on-surface-variant); }
+  .foot strong { font-family: var(--display); font-weight: 700; font-size: 12px; color: var(--ink); }
+
+  /* ---------- BARS (altas) ---------- */
+  .barscard { grid-column: 2; grid-row: 2; padding: 14px 16px; display: flex; flex-direction: column; }
+  .bars-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .bars-plot { display: flex; align-items: flex-end; gap: 10px; height: 170px; margin-top: 12px; }
+  .bcol { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
+  .bcol .stack { display: flex; flex-direction: column-reverse; width: 100%; max-width: 44px; }
+  .bcol .stack i { display: block; border: 2px solid var(--ink); }
+  .bcol .stack i:first-child { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+  .bcol .stack i:last-child { border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom: 0; }
+  .bcol .val { font-family: var(--display); font-size: 9px; font-weight: 700; color: var(--on-surface-variant); }
+  .bcol .mon { font-family: var(--display); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--on-surface-variant); }
+  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 10.5px; color: var(--on-surface-variant); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 3px; display: inline-block; }
+  .callout { display: inline-flex; flex-direction: column; align-items: flex-start; background: var(--leaf); color: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 3px 9px; box-shadow: 2px 2px 0 0 var(--ink); font-family: var(--display); font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
+
+  /* ---------- RANK ---------- */
+  .rankcard { grid-column: 3; grid-row: 2; padding: 14px 16px; }
+  .rank { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .rank li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+  .rank .code { width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 0 var(--ink); font-family: var(--display); font-weight: 900; font-size: 10px; }
+  .rank .name { font-size: 12px; font-weight: 700; }
+  .rank .meter { height: 6px; border: 2px solid var(--ink); border-radius: 9999px; overflow: hidden; background: var(--surface-container); margin-top: 3px; }
+  .rank .meter > span { display: block; height: 100%; }
+  .rank .pct { font-family: var(--display); font-weight: 900; font-size: 13px; }
+  .rank-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10.5px; color: var(--on-surface-variant); }
+
+  @media (prefers-reduced-motion: reduce) { .btn, .icon-btn { transition: none; } .btn:active, .icon-btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR: marca + pills + buscador + notificaciones + avatar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" data-ico="coffee" aria-hidden="true"></span>
+      <strong>CofiRutas</strong>
+      <span class="tag">Panel</span>
+    </div>
+    <nav class="pills" aria-label="Secciones">
+      <a class="pill" href="#" aria-current="page"><span data-ico="home" aria-hidden="true"></span>Resumen</a>
+      <a class="pill" href="#"><span data-ico="coffee" aria-hidden="true"></span>Cafeterías</a>
+      <a class="pill" href="#"><span data-ico="users" aria-hidden="true"></span>Usuarios</a>
+      <a class="pill" href="#"><span data-ico="star" aria-hidden="true"></span>Reseñas</a>
+      <a class="pill" href="#"><span data-ico="list" aria-hidden="true"></span>Menú</a>
+    </nav>
+    <div class="top-actions">
+      <label class="searchbox">
+        <span data-ico="search" aria-hidden="true"></span>
+        <input type="search" placeholder="Buscar cafetería o usuario" aria-label="Buscar cafetería o usuario">
+        <kbd>⌘K</kbd>
+      </label>
+      <button class="icon-btn" type="button" aria-label="Notificaciones"><span data-ico="bell" aria-hidden="true"></span></button>
+      <span class="avatar" aria-label="Cuenta de Alex Baltazar">AB</span>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- HERO: cafetería destacada -->
+    <article class="hero card" aria-labelledby="hero-title">
+      <div class="hero-thumb" aria-hidden="true"><span>PCL</span></div>
+      <div class="hero-body">
+        <div class="hero-top">
+          <span class="badge"><span data-ico="coffee" aria-hidden="true"></span>Destacada</span>
+          <span class="badge badge-leaf"><span data-ico="check" aria-hidden="true"></span>Activa</span>
+          <span class="badge">1.284 visitas · 30 días</span>
+        </div>
+        <h1 id="hero-title">Perfecto Coffee Lounge</h1>
+        <p class="sub">Centro · Oruro · dueño: test-owner@cofirutas.local</p>
+        <div class="hero-metrics">
+          <div><p class="k">Reseñas</p><p class="v">4.8</p></div>
+          <div><p class="k">Ítems de menú</p><p class="v">18</p></div>
+          <div><p class="k">Staff</p><p class="v">3</p></div>
+          <div><p class="k">Vs. mes anterior</p><p class="v">+18 %</p></div>
+        </div>
+        <div class="hero-foot">
+          <div class="wave" id="wave" aria-hidden="true"></div>
+          <a class="btn btn-accent" href="#"><span data-ico="ban" aria-hidden="true"></span>Suspender</a>
+          <a class="btn" href="#"><span data-ico="eye" aria-hidden="true"></span>Ver ficha</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- CHART: tasa de retorno -->
+    <article class="chart card" aria-labelledby="chart-title">
+      <div class="chart-head">
+        <div>
+          <p class="eyebrow">Visitas verificadas por semana</p>
+          <h2 id="chart-title">Tasa de retorno</h2>
+        </div>
+        <span class="select-chip">Últimas 8 semanas <span data-ico="chevron" aria-hidden="true"></span></span>
+      </div>
+      <div class="chart-top">
+        <p class="big">62 %</p>
+        <div class="chart-side">
+          <div><p class="k">Mayor caída</p><p class="v">14:00 <small>-7 pts</small></p></div>
+          <div><p class="k">Finalizan</p><p class="v">27 %</p></div>
+        </div>
+      </div>
+      <p class="eyebrow" style="margin-top:4px">Promedio de retorno por semana</p>
+      <div class="plot">
+        <div class="ylabels" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+        <svg viewBox="0 0 420 200" preserveAspectRatio="none" role="img" aria-label="Tasa de retorno por semana: baja de 100 % a 45 % en ocho semanas">
+          <defs>
+            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DE7C5A" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#FFDBCF" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#1A0F0A" stroke-opacity=".12" stroke-width="1">
+            <line x1="24" y1="20" x2="420" y2="20"/><line x1="24" y1="65" x2="420" y2="65"/>
+            <line x1="24" y1="110" x2="420" y2="110"/><line x1="24" y1="155" x2="420" y2="155"/>
+          </g>
+          <path d="M24 20 L128 46 L190 62 L244 78 L286 98 L328 112 L372 134 L420 150 L420 200 L24 200 Z" fill="url(#area)"/>
+          <path d="M24 20 L128 46 L190 62 L244 78 L286 98 L328 112 L372 134 L420 150" fill="none" stroke="#1A0F0A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="190" cy="62" r="7" fill="#FAF4EC" stroke="#1A0F0A" stroke-width="3"/>
+          <line x1="190" y1="70" x2="190" y2="200" stroke="#1A0F0A" stroke-width="2" stroke-dasharray="4 5"/>
+        </svg>
+        <div class="tooltip"><strong>Semana 4 · 70 % siguen</strong>14:00 · leve caída</div>
+      </div>
+      <div class="axis" aria-hidden="true"><span>Sem 1</span><span>Sem 2</span><span>Sem 3</span><span>Sem 4</span><span>Sem 5</span><span>Sem 6</span><span>Sem 7</span><span>Sem 8</span></div>
+    </article>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <article class="kpi card">
+        <div class="top">
+          <div><p class="label">Cafeterías</p><p class="value">22</p></div>
+          <span class="delta delta-leaf"><span data-ico="arrow-up" aria-hidden="true"></span>12.4 %</span>
+        </div>
+        <div class="dots" data-dots="42" data-on="30" aria-hidden="true"></div>
+      </article>
+      <article class="kpi card kpi-dark">
+        <div class="top">
+          <div><p class="label">Ítems de menú</p><p class="value">154</p></div>
+          <span class="delta delta-gold"><span data-ico="arrow-up" aria-hidden="true"></span>+130 vs oct</span>
+        </div>
+        <div class="dots" data-dots="42" data-on="36" aria-hidden="true"></div>
+      </article>
+      <article class="kpi card kpi-terra">
+        <div class="top">
+          <div><p class="label">Usuarios</p><p class="value">8</p></div>
+          <span class="delta"><span data-ico="arrow-up" aria-hidden="true"></span>18.2 %</span>
+        </div>
+        <div class="dots" data-dots="42" data-on="24" aria-hidden="true"></div>
+      </article>
+    </div>
+
+    <!-- TABLA: últimas cafeterías -->
+    <article class="tablecard card" aria-labelledby="tbl-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Altas de noviembre 2026</p>
+          <h2 id="tbl-title">Últimas cafeterías</h2>
+        </div>
+        <span class="select-chip"><span data-ico="calendar" aria-hidden="true"></span>Nov 1 – 30 <span data-ico="chevron" aria-hidden="true"></span></span>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th>Cafetería</th><th>Actividad</th><th>Estado</th><th>Vs. ant.</th></tr>
+        </thead>
+        <tbody id="tbl-rows"></tbody>
+      </table>
+      <div class="foot"><span>+ 18 cafeterías más en el catálogo</span><span><strong>154</strong> ítems de menú</span></div>
+    </article>
+
+    <!-- BARRAS: altas de usuarios -->
+    <article class="barscard card" aria-labelledby="bars-title">
+      <div class="bars-top">
+        <div>
+          <p class="eyebrow">Altas por mes · cuentas</p>
+          <h2 id="bars-title" style="font-size:15px;font-weight:900">Crecimiento de usuarios</h2>
+          <p class="big" style="font-size:34px;margin-top:8px">8</p>
+          <span class="delta delta-leaf" style="margin-top:4px"><span data-ico="arrow-up" aria-hidden="true"></span>+2 vs octubre (6)</span>
+        </div>
+        <span class="callout">Noviembre<br>+2 altas</span>
+      </div>
+      <div class="bars-plot" id="bars" role="img" aria-label="Altas de usuarios por mes: junio 1, julio 2, agosto 3, septiembre 5, octubre 6, noviembre 8"></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Google</span><span><i style="background:var(--terracotta)"></i>Credencial</span></div>
+    </article>
+
+    <!-- RANKING: cafeterías por barrio -->
+    <article class="rankcard card" aria-labelledby="rank-title">
+      <p class="eyebrow">Distribución de 22 cafeterías</p>
+      <h2 id="rank-title" style="font-size:15px;font-weight:900;margin-top:2px">Cafeterías por barrio</h2>
+      <ul class="rank">
+        <li><span class="code" style="background:var(--gold)">C</span><div><span class="name">Centro</span><div class="meter"><span style="width:72.7%;background:var(--gold)"></span></div></div><span class="pct">72.7 %</span></li>
+        <li><span class="code" style="background:var(--leaf);color:#fff">M</span><div><span class="name">Muyurina</span><div class="meter"><span style="width:9.1%;background:var(--leaf)"></span></div></div><span class="pct">9.1 %</span></li>
+        <li><span class="code" style="background:var(--terracotta-light)">N</span><div><span class="name">Zona Norte</span><div class="meter"><span style="width:9.1%;background:var(--terracotta)"></span></div></div><span class="pct">9.1 %</span></li>
+        <li><span class="code" style="background:var(--frappe)">V</span><div><span class="name">Vinto</span><div class="meter"><span style="width:4.5%;background:var(--ink)"></span></div></div><span class="pct">4.5 %</span></li>
+        <li><span class="code">S</span><div><span class="name">San Miguel</span><div class="meter"><span style="width:4.5%;background:var(--ink)"></span></div></div><span class="pct">4.5 %</span></li>
+      </ul>
+      <div class="rank-foot"><span>5 barrios · 22 cafeterías</span><span>154 ítems</span></div>
+    </article>
+
+  </main>
+</div>
+
+<script>
+  const ICONS = {
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    star: '<path d="M12 2l3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21l1.2-6.9-5-4.9 7-1z"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    check: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    chevron: '<path d="M6 9l6 6 6-6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    "arrow-up": '<path d="M12 19V5M5 12l7-7 7 7"/>'
+  };
+  const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  document.querySelectorAll("[data-ico]").forEach((el) => { el.innerHTML = svg(el.dataset.ico); });
+
+  /* Wave del hero: barras deterministas, sin Math.random */
+  const wave = document.getElementById("wave");
+  const heights = [8, 14, 20, 11, 24, 16, 9, 18, 22, 13, 25, 10, 17, 21, 12, 19, 15, 23, 8, 20, 14, 24, 11, 18, 9, 22, 16, 13, 25, 10, 17];
+  wave.innerHTML = heights.map((h) => `<i style="height:${h}px"></i>`).join("");
+
+  /* Matriz de puntos de los KPIs */
+  document.querySelectorAll("[data-dots]").forEach((el) => {
+    const total = Number(el.dataset.dots), on = Number(el.dataset.on);
+    el.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("");
+  });
+
+  /* Tabla de últimas cafeterías */
+  const ROWS = [
+    ["Perfecto Coffee Lounge", "perfecto-coffee-lounge · 14 nov", "ACTIVE", "1.284", 78, "+12 pts", "up"],
+    ["Sweet Toffee", "sweet-toffee · 12 nov", "ACTIVE", "642", 62, "+8 pts", "up"],
+    ["Coffee Break Oruro", "coffee-break-oruro · 9 nov", "ACTIVE", "511", 55, "-4 pts", "down"],
+    ["Kusillo Café Lúdico", "kusillo-cafe-ludico · 6 nov", "DRAFT", "120", 21, "+3 pts", "up"]
+  ];
+  const STATE = { ACTIVE: ["Activa", "badge-leaf", "check"], DRAFT: ["Borrador", "", "edit"] };
+  document.getElementById("tbl-rows").innerHTML = ROWS.map(([name, meta, state, value, bar, delta, dir]) => {
+    const [label, cls, ico] = STATE[state];
+    return `<tr>
+      <td><div class="row-name"><span class="tile">${svg("coffee")}</span><span><strong>${name}</strong><span>${meta}</span></span></div></td>
+      <td><span class="metric">${value}</span><div class="bar"><span style="width:${bar}%"></span></div></td>
+      <td><span class="badge ${cls}">${svg(ico)}${label}</span></td>
+      <td><span class="badge ${dir === "up" ? "badge-leaf" : ""}">${svg(dir === "up" ? "arrow-up" : "chevron")}${delta}</span></td>
+    </tr>`;
+  }).join("");
+
+  /* Barras apiladas de altas de usuarios */
+  const MONTHS = [["Jun", 1, 0], ["Jul", 1, 1], ["Ago", 2, 1], ["Sep", 3, 2], ["Oct", 4, 2], ["Nov", 5, 3]];
+  const max = Math.max(...MONTHS.map(([, a, b]) => a + b));
+  document.getElementById("bars").innerHTML = MONTHS.map(([mon, google, cred]) => {
+    const h1 = Math.round((google / max) * 120), h2 = Math.round((cred / max) * 120);
+    return `<div class="bcol"><span class="val">${google + cred}</span>
+      <div class="stack"><i style="height:${h1}px;background:var(--gold)"></i>${h2 ? `<i style="height:${h2}px;background:var(--terracotta)"></i>` : ""}</div>
+      <span class="mon">${mon}</span></div>`;
+  }).join("");
+</script>
+</body>
+</html>

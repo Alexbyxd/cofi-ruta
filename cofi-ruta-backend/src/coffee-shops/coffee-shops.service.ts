@@ -28,6 +28,7 @@ const shopRowSelect = {
   id: true,
   name: true,
   slug: true,
+  coverUrl: true,
   address: true,
   neighborhood: true,
   status: true,
@@ -87,6 +88,53 @@ function isSuperadmin(actorRole?: string): boolean {
   return (actorRole ?? '').toUpperCase() === 'SUPERADMIN';
 }
 
+/**
+ * Filtro de pertenencia que acota el conjunto visible de cafeterías: `SUPERADMIN`
+ * ve todas y cualquier otro actor solo las que administra como `OWNER`.
+ */
+function ownershipScopeWhere(
+  actorId: string,
+  superadmin: boolean,
+): Prisma.CoffeeShopWhereInput {
+  return superadmin
+    ? {}
+    : {
+        merchantStaff: {
+          some: { userId: actorId, role: 'OWNER' as const },
+        },
+      };
+}
+
+function toStatusCounts(
+  groups: { status: string; _count: { _all: number } }[],
+  staff: number,
+  menuItems: number,
+) {
+  const counts = {
+    total: 0,
+    active: 0,
+    draft: 0,
+    suspended: 0,
+    staff,
+    menuItems,
+  };
+
+  for (const group of groups) {
+    const amount = group._count._all;
+    counts.total += amount;
+
+    if (group.status === 'ACTIVE') {
+      counts.active += amount;
+    } else if (group.status === 'DRAFT') {
+      counts.draft += amount;
+    } else if (group.status === 'SUSPENDED') {
+      counts.suspended += amount;
+    }
+  }
+
+  return counts;
+}
+
 function formatTime(value: Date): string {
   const hours = String(value.getUTCHours()).padStart(2, '0');
   const minutes = String(value.getUTCMinutes()).padStart(2, '0');
@@ -118,6 +166,7 @@ function toShopRow(shop: ShopRowRecord) {
     id: shop.id,
     name: shop.name,
     slug: shop.slug,
+    coverUrl: shop.coverUrl,
     address: shop.address,
     neighborhood: shop.neighborhood,
     status: shop.status,
@@ -155,8 +204,10 @@ export class CoffeeShopsService {
   ) {
     const { page, limit, search, status } = query;
     const superadmin = isSuperadmin(actorRole);
+    const scopeWhere = ownershipScopeWhere(actorId, superadmin);
 
     const where: Prisma.CoffeeShopWhereInput = {
+      ...scopeWhere,
       ...(status !== undefined ? { status } : {}),
       ...(search
         ? {
@@ -168,27 +219,41 @@ export class CoffeeShopsService {
             ],
           }
         : {}),
-      ...(superadmin
-        ? {}
-        : {
-            merchantStaff: {
-              some: { userId: actorId, role: 'OWNER' as const },
-            },
-          }),
     };
 
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.coffeeShop.findMany({
-        where,
-        select: shopRowSelect,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.coffeeShop.count({ where }),
-    ]);
+    const statusCountsQuery = this.prisma.coffeeShop.groupBy({
+      by: ['status'],
+      where: scopeWhere,
+      orderBy: { status: 'asc' },
+      _count: { _all: true },
+    });
 
-    return { data: data.map(toShopRow), total, page, limit };
+    const [data, total, statusGroups, staff, menuItems] =
+      await this.prisma.$transaction([
+        this.prisma.coffeeShop.findMany({
+          where,
+          select: shopRowSelect,
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.coffeeShop.count({ where }),
+        statusCountsQuery,
+        this.prisma.merchantStaff.count({
+          where: { coffeeShop: scopeWhere },
+        }),
+        this.prisma.menuItem.count({
+          where: { coffeeShop: scopeWhere, archivedAt: null },
+        }),
+      ]);
+
+    return {
+      data: data.map(toShopRow),
+      total,
+      page,
+      limit,
+      counts: toStatusCounts(statusGroups, staff, menuItems),
+    };
   }
 
   async getById(id: string, actorId: string, actorRole?: string) {
@@ -215,6 +280,7 @@ export class CoffeeShopsService {
           address: dto.address,
           latitude: dto.latitude.toFixed(6),
           longitude: dto.longitude.toFixed(6),
+          ...(dto.coverUrl !== undefined ? { coverUrl: dto.coverUrl } : {}),
           ...(dto.description !== undefined
             ? { description: dto.description }
             : {}),
@@ -258,6 +324,7 @@ export class CoffeeShopsService {
         data: {
           ...(dto.name !== undefined ? { name: dto.name } : {}),
           ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
+          ...(dto.coverUrl !== undefined ? { coverUrl: dto.coverUrl } : {}),
           ...(dto.description !== undefined
             ? { description: dto.description }
             : {}),

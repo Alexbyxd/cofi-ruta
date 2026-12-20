@@ -21,8 +21,7 @@ import type {
   UpdateMenuItemPayload,
   UpdateStaffPayload,
 } from '../../../types/coffee-shops';
-import { SuperadminSidebar } from '../layout/SuperadminSidebar';
-import { SuperadminHeader } from '../layout/SuperadminHeader';
+import { AdminTopBar } from '../layout/AdminTopBar';
 import { CoffeeShopStatusChip } from './CoffeeShopStatusChip';
 import { CoffeeShopBaseForm } from './CoffeeShopBaseForm';
 import { CoffeeShopOpeningHoursSection } from './CoffeeShopOpeningHoursSection';
@@ -77,11 +76,9 @@ export interface AdminCoffeeShopDetailScreenProps {
 export function AdminCoffeeShopDetailScreen({
   coffeeShopId,
 }: AdminCoffeeShopDetailScreenProps) {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [merchantRole, setMerchantRole] = useState<string | null>(null);
   const [accessResolved, setAccessResolved] = useState(false);
 
@@ -225,7 +222,6 @@ export function AdminCoffeeShopDetailScreen({
 
   const userName = user.fullName || user.name || 'Operador';
   const userEmail = user.email || '';
-  const avatarUrl = user.avatarUrl ?? user.image ?? undefined;
 
   const handleSaveBase = async (payload: UpdateCoffeeShopPayload) => {
     const updated = await coffeeShopsService.updateCoffeeShop(
@@ -326,44 +322,24 @@ export function AdminCoffeeShopDetailScreen({
   };
 
   return (
-    <div className="min-h-screen bg-cream-bg flex">
+    <div className="min-h-screen bg-cream-bg">
       <style jsx global>{COFFEE_SHOPS_STYLES}</style>
 
-      <div className="hidden lg:block">
-        <SuperadminSidebar
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+      <div className="w-full px-4 pt-6 sm:px-6 lg:px-8">
+        <AdminTopBar
+          user={{ name: userName, email: userEmail, role: access.role }}
+          onSignOut={logout}
         />
       </div>
 
-      <div className="lg:hidden">
-        <SuperadminSidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
-      </div>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <SuperadminHeader
-          user={{
-            name: userName,
-            email: userEmail,
-            avatarUrl,
-            role: access.role,
-          }}
-          sidebarCollapsed={sidebarCollapsed}
-          onMenuClick={() => setSidebarOpen(true)}
-          onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
-        />
-
-        <main
-          className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 flex flex-col gap-5"
-          style={{
-            backgroundImage:
-              'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
-            backgroundSize: '18px 18px',
-          }}
-        >
+      <main
+        className="w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5"
+        style={{
+          backgroundImage:
+            'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
+          backgroundSize: '18px 18px',
+        }}
+      >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -503,8 +479,7 @@ export function AdminCoffeeShopDetailScreen({
               />
             </>
           )}
-        </main>
-      </div>
+      </main>
 
       <SuspendCoffeeShopModal
         key={shop?.id ?? 'no-suspend-target'}
