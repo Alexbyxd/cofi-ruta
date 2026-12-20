@@ -81,7 +81,14 @@ const STAFF = {
 
 describe('CoffeeShopsService', () => {
   it('lists coffee shops with filters, credentials and omits empty filters', async () => {
-    const counts = { total: 22, active: 18, draft: 2, suspended: 2 };
+    const counts = {
+      total: 22,
+      active: 18,
+      draft: 2,
+      suspended: 2,
+      staff: 4,
+      menuItems: 154,
+    };
     const fetchImpl = mockFetch({
       data: [SHOP_ROW],
       total: 1,

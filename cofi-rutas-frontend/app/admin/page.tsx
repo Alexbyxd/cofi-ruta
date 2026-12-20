@@ -102,14 +102,14 @@ export default function AdminPage() {
         .shadow-brutal-lg { box-shadow: 8px 8px 0px 0px #1A0F0A; }
       `}</style>
 
-      <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="w-full px-4 pt-6 sm:px-6 lg:px-8">
         <AdminTopBar
           user={{ name: userName, email: userEmail, role: access.role }}
           onSignOut={logout}
         />
       </div>
 
-      <main className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-display font-bold text-[11px] uppercase tracking-widest text-deep-mocha">

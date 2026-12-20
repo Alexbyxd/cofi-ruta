@@ -253,7 +253,14 @@ describe('Tipos de cafeterías', () => {
       total: 1,
       page: 1,
       limit: 20,
-      counts: { total: 22, active: 18, draft: 2, suspended: 2 },
+      counts: {
+        total: 22,
+        active: 18,
+        draft: 2,
+        suspended: 2,
+        staff: 4,
+        menuItems: 154,
+      },
     });
 
     expect(parsed.total).toBe(1);
@@ -262,6 +269,8 @@ describe('Tipos de cafeterías', () => {
       active: 18,
       draft: 2,
       suspended: 2,
+      staff: 4,
+      menuItems: 154,
     });
   });
 });

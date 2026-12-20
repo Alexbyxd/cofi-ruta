@@ -120,6 +120,8 @@ export const coffeeShopCountsSchema = z.object({
   active: z.number(),
   draft: z.number(),
   suspended: z.number(),
+  staff: z.number(),
+  menuItems: z.number(),
 });
 
 export type CoffeeShopCounts = z.infer<typeof coffeeShopCountsSchema>;

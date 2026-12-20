@@ -45,6 +45,8 @@ const ZERO_COUNTS: CoffeeShopCounts = {
   active: 0,
   draft: 0,
   suspended: 0,
+  staff: 0,
+  menuItems: 0,
 };
 
 /**
@@ -346,7 +348,7 @@ export function AdminCoffeeShopsScreen() {
     <div className="min-h-screen bg-cream-bg">
       <style jsx global>{COFFEE_SHOPS_STYLES}</style>
 
-      <div className="mx-auto w-full max-w-[1400px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="w-full px-4 pt-6 sm:px-6 lg:px-8">
         <AdminTopBar
           user={{
             name: userName,
@@ -358,7 +360,7 @@ export function AdminCoffeeShopsScreen() {
       </div>
 
       <main
-        className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-5"
+        className="w-full px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-5"
         style={{
           backgroundImage:
             'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',

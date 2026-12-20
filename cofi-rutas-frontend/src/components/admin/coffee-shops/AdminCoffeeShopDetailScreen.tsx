@@ -325,7 +325,7 @@ export function AdminCoffeeShopDetailScreen({
     <div className="min-h-screen bg-cream-bg">
       <style jsx global>{COFFEE_SHOPS_STYLES}</style>
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="w-full px-4 pt-6 sm:px-6 lg:px-8">
         <AdminTopBar
           user={{ name: userName, email: userEmail, role: access.role }}
           onSignOut={logout}
@@ -333,7 +333,7 @@ export function AdminCoffeeShopDetailScreen({
       </div>
 
       <main
-        className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5"
+        className="w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5"
         style={{
           backgroundImage:
             'radial-gradient(#1A0F0A 0.85px, transparent 0.85px)',
