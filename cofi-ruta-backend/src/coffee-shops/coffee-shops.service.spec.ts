@@ -263,12 +263,13 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       create: jest.Mock;
       update: jest.Mock;
     };
-    merchantStaff: { findUnique: jest.Mock };
+    merchantStaff: { findUnique: jest.Mock; count: jest.Mock };
     menuItem: {
       findFirst: jest.Mock;
       create: jest.Mock;
       update: jest.Mock;
       delete: jest.Mock;
+      count: jest.Mock;
     };
     category: { findMany: jest.Mock };
     openingHours: { deleteMany: jest.Mock; createMany: jest.Mock };
@@ -286,12 +287,16 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
         create: jest.fn(),
         update: jest.fn(),
       },
-      merchantStaff: { findUnique: jest.fn() },
+      merchantStaff: {
+        findUnique: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
+      },
       menuItem: {
         findFirst: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
         delete: jest.fn(),
+        count: jest.fn().mockResolvedValue(0),
       },
       category: { findMany: jest.fn() },
       openingHours: {
@@ -342,6 +347,8 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       { status: 'DRAFT', _count: { _all: 1 } },
       { status: 'SUSPENDED', _count: { _all: 3 } },
     ]);
+    prisma.merchantStaff.count.mockResolvedValue(4);
+    prisma.menuItem.count.mockResolvedValue(5);
 
     const result = await service.list(
       { page: 1, limit: 20, status: 'SUSPENDED', search: 'centro' },
@@ -356,12 +363,25 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       orderBy: { status: 'asc' },
       _count: { _all: true },
     });
+    expect(prisma.merchantStaff.count).toHaveBeenCalledWith({
+      where: { coffeeShop: {} },
+    });
+    expect(prisma.menuItem.count).toHaveBeenCalledWith({
+      where: { coffeeShop: {}, archivedAt: null },
+    });
     expect(result).toEqual({
       data: [],
       total: 1,
       page: 1,
       limit: 20,
-      counts: { total: 6, active: 2, draft: 1, suspended: 3 },
+      counts: {
+        total: 6,
+        active: 2,
+        draft: 1,
+        suspended: 3,
+        staff: 4,
+        menuItems: 5,
+      },
     });
     expect(Object.keys(result).sort()).toEqual([
       'counts',
@@ -378,6 +398,8 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
     prisma.coffeeShop.groupBy.mockResolvedValue([
       { status: 'ACTIVE', _count: { _all: 1 } },
     ]);
+    prisma.merchantStaff.count.mockResolvedValue(2);
+    prisma.menuItem.count.mockResolvedValue(3);
 
     const result = await service.list(
       { page: 1, limit: 20, status: 'DRAFT' },
@@ -393,12 +415,29 @@ describe('CoffeeShopsService (reglas de dominio)', () => {
       orderBy: { status: 'asc' },
       _count: { _all: true },
     });
+    expect(prisma.merchantStaff.count).toHaveBeenCalledWith({
+      where: {
+        coffeeShop: {
+          merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+        },
+      },
+    });
+    expect(prisma.menuItem.count).toHaveBeenCalledWith({
+      where: {
+        coffeeShop: {
+          merchantStaff: { some: { userId: 'u-owner', role: 'OWNER' } },
+        },
+        archivedAt: null,
+      },
+    });
     expect(result.total).toBe(0);
     expect(result.counts).toEqual({
       total: 1,
       active: 1,
       draft: 0,
       suspended: 0,
+      staff: 2,
+      menuItems: 3,
     });
   });
 

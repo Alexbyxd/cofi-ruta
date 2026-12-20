@@ -176,7 +176,14 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         total: 0,
         page: 1,
         limit: 20,
-        counts: { total: 0, active: 0, draft: 0, suspended: 0 },
+        counts: {
+          total: 0,
+          active: 0,
+          draft: 0,
+          suspended: 0,
+          staff: 0,
+          menuItems: 0,
+        },
       });
 
       const staffList = await service.list(
@@ -189,7 +196,14 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         total: 0,
         page: 1,
         limit: 20,
-        counts: { total: 0, active: 0, draft: 0, suspended: 0 },
+        counts: {
+          total: 0,
+          active: 0,
+          draft: 0,
+          suspended: 0,
+          staff: 0,
+          menuItems: 0,
+        },
       });
     });
 
@@ -333,18 +347,73 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
   });
 
   describe('counts por estado (S4)', () => {
+    function createMenuItem(
+      coffeeShopId: string,
+      categoryId: string,
+      name: string,
+      archivedAt?: Date,
+    ) {
+      return prisma.menuItem.create({
+        data: {
+          coffeeShopId,
+          categoryId,
+          name: `${name} ${uniqueSuffix()}`,
+          price: '12.00',
+          ...(archivedAt ? { archivedAt } : {}),
+        },
+      });
+    }
+
     it('counts the whole visible set for SUPERADMIN and ignores the query filters', async () => {
       const activeOne = await createShopFixture({
         name: 'Alfa Uno',
         status: 'ACTIVE',
       });
-      await createShopFixture({ name: 'Alfa Dos', status: 'ACTIVE' });
-      await createShopFixture({ name: 'Beta Borrador', status: 'DRAFT' });
+      const activeTwo = await createShopFixture({
+        name: 'Alfa Dos',
+        status: 'ACTIVE',
+      });
+      const draft = await createShopFixture({
+        name: 'Beta Borrador',
+        status: 'DRAFT',
+      });
       const suspended = await createShopFixture({
         name: 'Gamma Suspendida',
         status: 'SUSPENDED',
       });
       const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
+      const ownerA = await createUser('Owner A');
+      const ownerB = await createUser('Owner B');
+      const manager = await createUser('Manager');
+
+      await createMembership(activeOne.id, ownerA.id, 'OWNER');
+      await createMembership(activeOne.id, manager.id, 'MANAGER');
+      await createMembership(activeTwo.id, ownerA.id, 'OWNER');
+      await createMembership(draft.id, ownerB.id, 'OWNER');
+      await createMembership(suspended.id, ownerB.id, 'OWNER');
+
+      const category = await createCategory('Cafés');
+      await createMenuItem(activeOne.id, category.id, 'Activo Uno');
+      await createMenuItem(
+        activeOne.id,
+        category.id,
+        'Archivado Uno',
+        new Date('2026-01-01T00:00:00.000Z'),
+      );
+      await createMenuItem(activeTwo.id, category.id, 'Activo Dos');
+      await createMenuItem(activeTwo.id, category.id, 'Activo Tres');
+      await createMenuItem(draft.id, category.id, 'Borrador Uno');
+      await createMenuItem(suspended.id, category.id, 'Suspendido Uno');
+      await createMenuItem(suspended.id, category.id, 'Suspendido Dos');
+
+      const expectedCounts = {
+        total: 4,
+        active: 2,
+        draft: 1,
+        suspended: 1,
+        staff: 5,
+        menuItems: 6,
+      };
 
       const unfiltered = await service.list(
         { page: 1, limit: 20 },
@@ -352,12 +421,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         'SUPERADMIN',
       );
       expect(unfiltered.total).toBe(4);
-      expect(unfiltered.counts).toEqual({
-        total: 4,
-        active: 2,
-        draft: 1,
-        suspended: 1,
-      });
+      expect(unfiltered.counts).toEqual(expectedCounts);
       expect(Object.keys(unfiltered).sort()).toEqual([
         'counts',
         'data',
@@ -373,12 +437,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       );
       expect(byStatus.total).toBe(1);
       expect(byStatus.data.map((shop) => shop.id)).toEqual([suspended.id]);
-      expect(byStatus.counts).toEqual({
-        total: 4,
-        active: 2,
-        draft: 1,
-        suspended: 1,
-      });
+      expect(byStatus.counts).toEqual(expectedCounts);
 
       const bySearch = await service.list(
         { page: 1, limit: 20, search: 'alfa' },
@@ -387,12 +446,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       );
       expect(bySearch.total).toBe(2);
       expect(bySearch.data.map((shop) => shop.id)).toContain(activeOne.id);
-      expect(bySearch.counts).toEqual({
-        total: 4,
-        active: 2,
-        draft: 1,
-        suspended: 1,
-      });
+      expect(bySearch.counts).toEqual(expectedCounts);
 
       const paginated = await service.list(
         { page: 2, limit: 1 },
@@ -401,12 +455,7 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       );
       expect(paginated.total).toBe(4);
       expect(paginated.data).toHaveLength(1);
-      expect(paginated.counts).toEqual({
-        total: 4,
-        active: 2,
-        draft: 1,
-        suspended: 1,
-      });
+      expect(paginated.counts).toEqual(expectedCounts);
     });
 
     it('counts only the OWNER shops and ignores their filters too', async () => {
@@ -422,21 +471,51 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
         name: 'Solo gestionada',
         status: 'ACTIVE',
       });
-      await createShopFixture({ name: 'Ajena', status: 'SUSPENDED' });
+      const foreign = await createShopFixture({
+        name: 'Ajena',
+        status: 'SUSPENDED',
+      });
 
+      const superadmin = await createUser('Super', { role: 'SUPERADMIN' });
       const owner = await createUser('Owner');
+      const otherOwner = await createUser('OtherOwner');
+      const staffOwned = await createUser('StaffOwned');
+      const foreignOwner = await createUser('ForeignOwner');
       await createMembership(ownedActive.id, owner.id, 'OWNER');
+      await createMembership(ownedActive.id, staffOwned.id, 'STAFF');
       await createMembership(ownedDraft.id, owner.id, 'OWNER');
       await createMembership(managed.id, owner.id, 'MANAGER');
+      await createMembership(managed.id, otherOwner.id, 'OWNER');
+      await createMembership(foreign.id, foreignOwner.id, 'OWNER');
 
-      const own = await service.list({ page: 1, limit: 20 }, owner.id, 'USER');
-      expect(own.total).toBe(2);
-      expect(own.counts).toEqual({
+      const category = await createCategory('Cafés');
+      await createMenuItem(ownedActive.id, category.id, 'Propia Uno');
+      await createMenuItem(ownedActive.id, category.id, 'Propia Dos');
+      await createMenuItem(
+        ownedActive.id,
+        category.id,
+        'Propia Archivada',
+        new Date('2026-01-01T00:00:00.000Z'),
+      );
+      await createMenuItem(ownedDraft.id, category.id, 'Propia Borrador');
+      await createMenuItem(managed.id, category.id, 'Gestionada Uno');
+      await createMenuItem(managed.id, category.id, 'Gestionada Dos');
+      await createMenuItem(managed.id, category.id, 'Gestionada Tres');
+      await createMenuItem(foreign.id, category.id, 'Ajena Uno');
+      await createMenuItem(foreign.id, category.id, 'Ajena Dos');
+
+      const expectedOwnCounts = {
         total: 2,
         active: 1,
         draft: 1,
         suspended: 0,
-      });
+        staff: 3,
+        menuItems: 3,
+      };
+
+      const own = await service.list({ page: 1, limit: 20 }, owner.id, 'USER');
+      expect(own.total).toBe(2);
+      expect(own.counts).toEqual(expectedOwnCounts);
 
       const ownFiltered = await service.list(
         { page: 1, limit: 20, status: 'ACTIVE' },
@@ -445,11 +524,21 @@ describe('Administración de cafeterías (S1, S2, S4, S5)', () => {
       );
       expect(ownFiltered.total).toBe(1);
       expect(ownFiltered.data.map((shop) => shop.id)).toEqual([ownedActive.id]);
-      expect(ownFiltered.counts).toEqual({
-        total: 2,
-        active: 1,
+      expect(ownFiltered.counts).toEqual(expectedOwnCounts);
+
+      const all = await service.list(
+        { page: 1, limit: 20 },
+        superadmin.id,
+        'SUPERADMIN',
+      );
+      expect(all.total).toBe(4);
+      expect(all.counts).toEqual({
+        total: 4,
+        active: 2,
         draft: 1,
-        suspended: 0,
+        suspended: 1,
+        staff: 6,
+        menuItems: 8,
       });
     });
   });

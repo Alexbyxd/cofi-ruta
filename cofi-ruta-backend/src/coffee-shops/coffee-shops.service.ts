@@ -106,8 +106,17 @@ function ownershipScopeWhere(
 
 function toStatusCounts(
   groups: { status: string; _count: { _all: number } }[],
+  staff: number,
+  menuItems: number,
 ) {
-  const counts = { total: 0, active: 0, draft: 0, suspended: 0 };
+  const counts = {
+    total: 0,
+    active: 0,
+    draft: 0,
+    suspended: 0,
+    staff,
+    menuItems,
+  };
 
   for (const group of groups) {
     const amount = group._count._all;
@@ -217,24 +226,31 @@ export class CoffeeShopsService {
       _count: { _all: true },
     });
 
-    const [data, total, statusGroups] = await this.prisma.$transaction([
-      this.prisma.coffeeShop.findMany({
-        where,
-        select: shopRowSelect,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.coffeeShop.count({ where }),
-      statusCountsQuery,
-    ]);
+    const [data, total, statusGroups, staff, menuItems] =
+      await this.prisma.$transaction([
+        this.prisma.coffeeShop.findMany({
+          where,
+          select: shopRowSelect,
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.coffeeShop.count({ where }),
+        statusCountsQuery,
+        this.prisma.merchantStaff.count({
+          where: { coffeeShop: scopeWhere },
+        }),
+        this.prisma.menuItem.count({
+          where: { coffeeShop: scopeWhere, archivedAt: null },
+        }),
+      ]);
 
     return {
       data: data.map(toShopRow),
       total,
       page,
       limit,
-      counts: toStatusCounts(statusGroups),
+      counts: toStatusCounts(statusGroups, staff, menuItems),
     };
   }
 
